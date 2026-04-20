@@ -16,6 +16,7 @@ export interface OnboardingData {
 	hobi: string[];
 	photos: string[];
 	makananKesukaan: string[];
+	isPanitia: boolean;
 }
 
 const initialData: OnboardingData = {
@@ -34,7 +35,8 @@ const initialData: OnboardingData = {
 	noTelp: '',
 	hobi: [],
 	photos: [],
-	makananKesukaan: []
+	makananKesukaan: [],
+	isPanitia: false
 };
 
 class OnboardingStore {

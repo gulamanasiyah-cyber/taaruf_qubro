@@ -128,8 +128,8 @@
 	{/if}
 
 	<!-- Main Content Area -->
-	<main class="flex-1 lg:ml-72 pt-16 lg:pt-0">
-		<div class="p-6 lg:p-10 max-w-7xl mx-auto">
+	<main class="flex-1 lg:ml-72 pt-16 lg:pt-0 min-w-0">
+		<div class="p-4 lg:p-10 max-w-full lg:max-w-7xl mx-auto">
 			{@render children()}
 		</div>
 	</main>

@@ -62,7 +62,7 @@
 	}
 </script>
 
-<div class="register-page min-h-[100dvh] flex flex-col bg-ghost-white p-8 max-w-[400px] mx-auto border-x-2 border-black pt-16">
+<div class="register-page min-h-[100dvh] flex flex-col bg-ghost-white p-8 max-w-[400px] mx-auto border-x-2 border-black pt-16 w-full">
 	{#if checkingStatus}
 		<div class="flex-1 flex flex-col items-center justify-center">
 			<div class="w-12 h-12 border-4 border-plum border-t-transparent rounded-full animate-spin"></div>
@@ -84,15 +84,15 @@
 				<div class="w-full p-6 bg-white border-4 border-black rounded-2xl shadow-[4px_4px_0px_#000] mb-10">
 					<p class="text-[0.6rem] font-black text-gray-400 uppercase tracking-[0.2em] mb-2">Pendaftaran Dibuka Pada</p>
 					<p class="text-xs font-black text-plum uppercase">
-						{new Date(regOpenAt).toLocaleString('id-ID', { 
-							dateStyle: 'full', 
-							timeStyle: 'short' 
+						{new Date(regOpenAt).toLocaleString('id-ID', {
+							dateStyle: 'full',
+							timeStyle: 'short'
 						})}
 					</p>
 				</div>
 			{/if}
 
-			<button 
+			<button
 				onclick={() => goto('/')}
 				class="btn w-full justify-center !bg-black !text-white border-2 border-black !shadow-[4px_4px_0px_#333] active:!shadow-none active:translate-x-1 active:translate-y-1 transition-all"
 			>
@@ -112,8 +112,8 @@
 			<div class="space-y-5">
 				<div class="p-form-group">
 					<label class="p-label" for="email">Email</label>
-					<input 
-						type="email" 
+					<input
+						type="email"
 						id="email"
 						class="p-input placeholder:text-gray-300"
 						placeholder="name@domain.com"
@@ -123,8 +123,8 @@
 
 				<div class="p-form-group">
 					<label class="p-label" for="password">Password</label>
-					<input 
-						type="password" 
+					<input
+						type="password"
 						id="password"
 						class="p-input placeholder:text-gray-300"
 						placeholder="••••••••"
@@ -134,8 +134,8 @@
 
 				<div class="p-form-group">
 					<label class="p-label" for="confirmPassword">Konfirmasi Password</label>
-					<input 
-						type="password" 
+					<input
+						type="password"
 						id="confirmPassword"
 						class="p-input placeholder:text-gray-300"
 						placeholder="••••••••"
@@ -144,7 +144,7 @@
 				</div>
 
 				<div class="flex gap-3 items-start my-6">
-					<button 
+					<button
 						type="button"
 						class="w-6 h-6 border-2 border-black rounded flex items-center justify-center transition-all shrink-0 {agreeToTerms ? 'bg-primary' : 'bg-white'}"
 						onclick={() => agreeToTerms = !agreeToTerms}
@@ -159,8 +159,8 @@
 				</div>
 
 				<div class="pt-2 space-y-4">
-					<button 
-						class="wire-btn w-full shadow-[4px_4px_0px_#1E293B] active:translate-y-1 active:translate-x-1 active:shadow-none disabled:opacity-50 disabled:grayscale transition-all" 
+					<button
+						class="wire-btn w-full shadow-[4px_4px_0px_#1E293B] active:translate-y-1 active:translate-x-1 active:shadow-none disabled:opacity-50 disabled:grayscale transition-all"
 						onclick={handleRegister}
 						disabled={!agreeToTerms || loading}
 					>
@@ -180,7 +180,7 @@
 			</div>
 
 			<p class="mt-12 text-center text-[0.8rem] font-bold">
-				Sudah punya akun? 
+				Sudah punya akun?
 				<a href="/login" class="text-plum font-black uppercase tracking-widest hover:underline ml-1">Masuk</a>
 			</p>
 		</div>

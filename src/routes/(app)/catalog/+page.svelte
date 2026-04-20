@@ -1,4 +1,5 @@
 <script lang="ts">
+	/* SVELTE_REBUILD_TRIGGER: Centralized RR Store Sync */
 	import PParticipantCard from "$lib/components/PParticipantCard.svelte";
 	import PDrawer from "$lib/components/PDrawer.svelte";
 	import PButton from "$lib/components/P-Button.svelte";
@@ -9,30 +10,39 @@
 	import { supabase } from "$lib/supabase";
 	import { calculateAge } from "$lib/utils";
 	import { onMount } from "svelte";
+	import { toast } from "$lib/toast";
 
-	// State
 	// State
 	let participants = $state<any[]>([]);
 	let loading = $state(true);
 	let daerahs = $state<any[]>([]);
 	let desas = $state<any[]>([]);
 
+	let isSubmitting = $state(false);
+	let isConfirming = $state(false);
+	let selectedUser = $state<any>(null);
 	let isFilterOpen = $state(false);
 	let selectedParticipant = $state<any>(null);
 	let searchQuery = $state("");
 	let activeTab = $state("Semua");
 	let activePhotoIndex = $state(0);
+	let targetIncomingCount = $state(0); // Jumlah orang yang sudah memanggil target ini
 
 	let currentUserId = $state<string | null>(null);
 	let currentUserProfile = $state<any>(null);
 	let userGender = $state<"L" | "P" | null>(null);
-	let isRROpen = $state(true);
-	let mySelections = $state<any[]>([]);
+	let isCurrentUserPresent = $state(false);
+	let isRROpen = $derived(rrStore.isRROpen);
 
 	let minAge = $state(18);
 	let maxAge = $state(45);
 	let selectedSuku = $state("");
 	let selectedStatus = $state("");
+
+	// State for Confirmation
+	let isChecking = $state(false);
+	let showConfirmModal = $state(false);
+	let pendingSelection = $state<any>(null);
 
 	const statusList = ["Pekerja", "Kuliah", "Mubaligh/Mubalighot", "Pelajar"];
 	const tabs = $derived([
@@ -74,7 +84,6 @@
 		} = await supabase.auth.getSession();
 		currentUserId = session?.user?.id || null;
 
-		// 1. Get user profile
 		if (currentUserId) {
 			const { data: profile } = await supabase
 				.from("generus")
@@ -83,27 +92,6 @@
 				.single();
 			currentUserProfile = profile;
 			userGender = profile?.jenis_kelamin || null;
-			
-			if (profile) {
-				// Fetch existing selections
-				const { data: sels } = await supabase
-					.from("romantic_queue")
-					.select("target_id")
-					.eq("requester_id", profile.id);
-				mySelections = sels || [];
-			}
-		}
-
-		// 2. Get system settings for RR
-		const { data: systemSettings } = await supabase
-			.from("system_settings")
-			.select("*")
-			.single();
-		if (systemSettings) {
-			const isPastOpening =
-				systemSettings.rr_open_at &&
-				new Date() >= new Date(systemSettings.rr_open_at);
-			isRROpen = systemSettings.rr_enabled || isPastOpening;
 		}
 
 		await Promise.all([loadFilters(), loadParticipants()]);
@@ -120,10 +108,27 @@
 
 	async function loadParticipants() {
 		loading = true;
+
+		// 1. Get present participants IDs
+		const { data: presentList } = await supabase
+			.from("absensi")
+			.select("generus_id")
+			.eq("status", "Hadir");
+		
+		const presentIds = presentList?.map(a => a.generus_id) || [];
+		
+		// Check if I am present OR Panitia
+		if (currentUserProfile?.id) {
+			isCurrentUserPresent = presentIds.includes(currentUserProfile.id) || currentUserProfile.is_panitia;
+		}
+
+		// 2. Fetch generus that are present OR Panitia, and not me
+		const presentIdsStr = presentIds.length ? presentIds.join(',') : '00000000-0000-0000-0000-000000000000';
 		let query = supabase
 			.from("generus")
 			.select("*, daerah(nama), desa(nama)")
-			.eq("is_hidden", false);
+			.eq("is_hidden", false)
+			.or(`id.in.(${presentIdsStr}),is_panitia.eq.true`);
 
 		// Filter by gender: show opposite gender only
 		if (userGender) {
@@ -184,76 +189,160 @@
 		}),
 	);
 
-	function openDetail(participant: any) {
+	async function openDetail(participant: any) {
 		selectedParticipant = participant;
 		activePhotoIndex = 0;
+		targetIncomingCount = 0; // Reset count
+
+		// Ambil jumlah panggilan masuk untuk peserta ini
+		const { count } = await supabase
+			.from("romantic_queue")
+			.select("*", { count: "exact", head: true })
+			.eq("target_id", participant.db_id);
+
+		targetIncomingCount = count || 0;
 	}
 
 	function closeDetail() {
 		selectedParticipant = null;
 	}
 
-	import { toast } from "$lib/toast";
-
 	async function handleSelectParticipant() {
+		console.log("handleSelectParticipant triggered");
 		if (!isRROpen) {
 			toast.error("Fitur Romantic Room sedang ditutup.");
 			return;
 		}
 
+		toast.info("Memproses permintaan...");
+		isChecking = true;
+
+		// 0. Re-fetch profile if null (untuk keamanan)
 		if (!currentUserProfile) {
-			toast.error("Profil peserta tidak ditemukan.");
+			const { data: { session } } = await supabase.auth.getSession();
+			if (session) {
+				const { data: profile } = await supabase
+					.from("generus")
+					.select("id")
+					.eq("user_id", session.user.id)
+					.single();
+				currentUserProfile = profile;
+			}
+		}
+
+		if (!currentUserProfile) {
+			toast.error("Profil Anda tidak ditemukan. Harap selesaikan pendaftaran.");
+			isChecking = false;
 			return;
 		}
 
 		if (selectedParticipant) {
-			// Check if already selected (max 3)
-			if (mySelections.length >= 3) {
+			// 1. Check jika slot saya penuh (Maks 3)
+			if (rrStore.mySelections.length >= 3) {
 				toast.error("Maksimal 3 pilihan saja.");
+				isChecking = false;
 				return;
+			}
+
+			// 2. Check jika peserta sudah pernah kita pilih
+			if (
+				rrStore.mySelections.some(
+					(s: any) => s.db_id === selectedParticipant.db_id,
+				)
+			) {
+				toast.info("Peserta ini sudah ada di daftar panggilan Anda.");
+				isChecking = false;
+				return;
+			}
+
+			// 3. Check apakah peserta ini SUDAH memanggil kita duluan
+			try {
+				const { data: incoming } = await supabase
+					.from("romantic_queue")
+					.select("id")
+					.eq("requester_id", selectedParticipant.db_id)
+					.eq("target_id", currentUserProfile.id);
+
+				if (incoming && incoming.length > 0) {
+					toast.error(
+						`Tidak bisa memanggil. ${selectedParticipant.nama} sudah memanggil Anda lebih dulu! Cek tab 'Dipanggil' di menu Matches.`,
+					);
+					isChecking = false;
+					return;
+				}
+
+				// 4. Check apakah slot dipanggil milik target sudah penuh (Maks 5)
+				const { count, error: countError } = await supabase
+					.from("romantic_queue")
+					.select("*", { count: "exact", head: true })
+					.eq("target_id", selectedParticipant.db_id);
+
+				if (count !== null && count >= 5) {
+					toast.error(
+						"Maaf, slot panggilan untuk peserta ini sudah penuh.",
+					);
+					isChecking = false;
+					return;
+				}
+
+				isChecking = false;
+
+				// Lolos semua pengecekan, tampilkan modal konfirmasi
+				pendingSelection = selectedParticipant;
+				showConfirmModal = true;
+			} catch (err: any) {
+				console.error("Selection Check Error:", err);
+				toast.error("Terjadi kesalahan saat memeriksa data.");
+				isChecking = false;
+			}
+		}
+	}
+
+	async function executeSelectParticipant() {
+		console.log("executeSelectParticipant triggered");
+		if (!pendingSelection || isSubmitting) return;
+		
+		if (!currentUserProfile?.id) {
+			toast.error("ID Profil Anda tidak ditemukan. Silakan refresh halaman.");
+			return;
+		}
+
+		console.log("DEBUG - Executing Insert:", {
+			requester: currentUserProfile.id,
+			target: pendingSelection.db_id
+		});
+		
+		isSubmitting = true;
+		const { error: insError } = await supabase
+			.from("romantic_queue")
+			.insert({
+				requester_id: currentUserProfile.id,
+				target_id: pendingSelection.db_id,
+				session_status: 'wait',
+				status_requester: 'Waiting',
+				status_direquest: 'Waiting'
+			});
+
+		if (insError) {
+			console.error("SUPABASE ERROR:", insError);
+			toast.error(`Gagal memanggil: [${insError.code}] ${insError.message}`);
+		} else {
+			toast.success(
+				`${pendingSelection.nama} berhasil ditambahkan ke daftar panggilan!`,
+			);
+			showConfirmModal = false;
+			selectedParticipant = null;
+			pendingSelection = null;
+			
+			// Refresh store manually so results are immediate
+			if (currentUserProfile) {
+				await rrStore.refreshData(currentUserProfile.id);
 			}
 			
-			if (mySelections.some(s => s.target_id === selectedParticipant.db_id)) {
-				toast.info("Peserta ini sudah Anda pilih.");
-				return;
-			}
-
-			const { error: insError } = await supabase
-				.from("romantic_queue")
-				.insert({
-					requester_id: currentUserProfile.id,
-					target_id: selectedParticipant.db_id
-				});
-
-			if (insError) {
-				toast.error("Gagal memilih: " + insError.message);
-				return;
-			}
-
-			// Check for mutual match
-			const { data: mutual } = await supabase
-				.from("romantic_queue")
-				.select("*")
-				.eq("requester_id", selectedParticipant.db_id)
-				.eq("target_id", currentUserProfile.id)
-				.single();
-
-			if (mutual) {
-				toast.success("BOOM! Kalian saling memilih! Cek halaman Match.");
-				// In a real app, you might want to create a romantic_match record here or via DB Trigger
-				await supabase.from("romantic_matches").insert({
-					requester_id: currentUserProfile.id,
-					target_id: selectedParticipant.db_id,
-					status: 'Menunggu'
-				});
-			} else {
-				toast.success(`${selectedParticipant.nama} berhasil dipilih!`);
-			}
-
-			mySelections = [...mySelections, { target_id: selectedParticipant.db_id }];
-			selectedParticipant = null;
 			goto("/matches");
 		}
+
+		isSubmitting = false;
 	}
 </script>
 
@@ -261,7 +350,10 @@
 	class="catalog-page pb-24 flex flex-col h-full bg-ghost-white max-w-[400px] mx-auto min-h-[100dvh] border-x-2 border-black"
 >
 	<!-- Brand Header -->
-	<PBrandHeader title="Discovery" showBanner={true} />
+	<PBrandHeader 
+		title="Discovery" 
+		showBanner={true} 
+	/>
 
 	<div class="px-6 mb-6 mt-4">
 		<div class="flex gap-3 mb-6">
@@ -314,6 +406,19 @@
 					Loading Members...
 				</p>
 			</div>
+		{:else if !isCurrentUserPresent}
+			<div class="flex flex-col items-center justify-center py-20 text-center px-10 bg-white border-4 border-black rounded-[2rem] shadow-[8px_8px_0px_#A086D9]">
+				<div class="w-20 h-20 bg-soft-periwinkle/10 rounded-full flex items-center justify-center mb-6 border-4 border-black">
+					<i class="ph-bold ph-calendar-check text-4xl text-soft-periwinkle"></i>
+				</div>
+				<h3 class="text-xl font-black uppercase tracking-tight mb-2">Absensi Diperlukan</h3>
+				<p class="text-[0.7rem] font-bold text-gray-500 uppercase tracking-widest leading-relaxed mb-8">
+					Profil Anda dan peserta lainnya akan muncul di sini setelah Anda melakukan absensi di meja registrasi.
+				</p>
+				<PButton variant="primary" onclick={() => goto('/profile/barcode')}>
+					LIHAT PDKT PASS <i class="ph-bold ph-qr-code ml-2"></i>
+				</PButton>
+			</div>
 		{:else if filteredParticipants.length === 0}
 			<div
 				class="flex flex-col items-center justify-center py-20 text-center px-10"
@@ -338,7 +443,7 @@
 	</div>
 
 	<!-- Standardized Bottom Nav -->
-	<PBottomNav selectedMatchCount={mySelections.length} />
+	<PBottomNav />
 </div>
 
 <!-- Drawer: Filters -->
@@ -853,20 +958,121 @@
 				</div>
 
 				<!-- Select Button -->
-				<div class="mt-12">
-					<PButton
-						variant="primary"
-						fullWidth
-						onclick={handleSelectParticipant}
-						disabled={!isRROpen}
+				<div class="mt-12 flex items-stretch gap-3">
+					<div class="flex-1">
+						<PButton
+							variant="primary"
+							fullWidth
+							onclick={handleSelectParticipant}
+							disabled={!isRROpen ||
+								isChecking ||
+								targetIncomingCount >= 5}
+						>
+							{#if isChecking}
+								MEMERIKSA...
+							{:else if targetIncomingCount >= 5}
+								ANTREAN PENUH
+							{:else}
+								{isRROpen ? "PANGGIL PESERTA" : "ROOM TUTUP"}
+								<i class="ph-bold ph-heart ml-2"></i>
+							{/if}
+						</PButton>
+					</div>
+
+					<!-- Indikator Slot Antrean Target -->
+					<div
+						class="w-20 {targetIncomingCount >= 5
+							? 'bg-rose-50 border-rose-500'
+							: 'bg-white border-black'} border-2 rounded-xl shadow-[4px_4px_0px_#000] flex flex-col items-center justify-center px-2 py-1"
+						title="Sisa kuota panggilan untuk peserta ini"
 					>
-						{isRROpen ? 'PILIH PESERTA' : 'ROOM BELUM DIBUKA'} <i class="ph-bold ph-heart ml-2"></i>
-					</PButton>
+						<span
+							class="text-[0.5rem] font-black {targetIncomingCount >=
+							5
+								? 'text-rose-500'
+								: 'text-gray-400'} uppercase leading-none mb-1"
+							>SLOT</span
+						>
+						<div class="flex items-baseline gap-0.5">
+							<span
+								class="text-xl font-black leading-none {targetIncomingCount >=
+								5
+									? 'text-rose-500'
+									: ''}"
+							>
+								{5 - targetIncomingCount}
+							</span>
+							<span class="text-[0.6rem] font-black text-gray-400"
+								>/5</span
+							>
+						</div>
+					</div>
 				</div>
 			</div>
 		</div>
 	{/if}
 </PDrawer>
+
+<!-- Confirmation Modal (Absolute Centered) - Z-INDEX MAX 99999 -->
+{#if showConfirmModal}
+	<div
+		class="fixed inset-0 z-[99999] flex items-center justify-center p-6 bg-black/60 backdrop-blur-md"
+	>
+		<div
+			class="bg-white border-4 border-black rounded-3xl p-8 w-full max-w-[340px] shadow-[12px_12px_0px_#000] animate-in zoom-in duration-200 relative"
+		>
+			<!-- Close Button for Modal -->
+			<button 
+				onclick={() => showConfirmModal = false}
+				class="absolute -top-4 -right-4 w-10 h-10 bg-white border-4 border-black rounded-xl flex items-center justify-center shadow-[4px_4px_0px_#000] hover:bg-gray-100 active:translate-y-1 active:shadow-none transition-all"
+			>
+				<i class="ph-bold ph-x text-xl"></i>
+			</button>
+
+			<div
+				class="w-20 h-20 bg-primary/10 rounded-2xl border-4 border-black flex items-center justify-center mx-auto mb-6 shadow-[4px_4px_0px_#000]"
+			>
+				<i class="ph-fill ph-heart text-4xl text-primary animate-pulse"></i>
+			</div>
+			
+			<h3
+				class="text-2xl font-black text-center uppercase tracking-tighter mb-3 leading-none"
+			>
+				Konfirmasi<br/>Pilihan
+			</h3>
+			
+			<p
+				class="text-[0.8rem] font-bold text-gray-500 text-center mb-8 leading-relaxed"
+			>
+				Apakah Anda yakin ingin memanggil <span class="text-black font-black uppercase"
+					>{pendingSelection?.nama}</span
+				> ke dalam bilik?
+			</p>
+
+			<div class="flex flex-col gap-3">
+				<button
+					class="w-full py-4 bg-primary text-white border-4 border-black rounded-2xl text-[0.8rem] font-black uppercase active:translate-y-1 active:shadow-none shadow-[6px_6px_0px_#000] transition-all flex items-center justify-center gap-2"
+					onclick={executeSelectParticipant}
+					disabled={isSubmitting}
+				>
+					{#if isSubmitting}
+						<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+						MEMPROSES...
+					{:else}
+						<i class="ph-bold ph-check-circle text-xl"></i> YA, SAYA YAKIN!
+					{/if}
+				</button>
+				<button
+					class="w-full py-3 bg-white text-black border-2 border-black rounded-xl text-[0.7rem] font-black uppercase hover:bg-gray-50 transition-all opacity-60"
+					onclick={() => (showConfirmModal = false)}
+					disabled={isSubmitting}
+				>
+					GAK JADI, BATAL
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}
 
 <style>
 	.no-scrollbar::-webkit-scrollbar {

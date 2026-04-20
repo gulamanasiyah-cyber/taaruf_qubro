@@ -1,12 +1,48 @@
 <script lang="ts">
+	import { onMount } from "svelte";
+	import { supabase } from "$lib/supabase";
+	import { rrStore } from "$lib/features/matching/rr_store.svelte";
+
 	let { children } = $props();
+
+	onMount(() => {
+		// Global debug access
+		if (typeof window !== "undefined") {
+			(window as any).rrStore = rrStore;
+		}
+
+		// 1. Init untuk sesi yang sudah ada (page refresh / direct URL)
+		supabase.auth.getSession().then(({ data: { session } }) => {
+			if (session?.user?.id) {
+				rrStore.initialize(session.user.id);
+			}
+			// Tidak perlu stopLoading — store default loading=false sekarang
+		});
+
+		// 2. Pantau perubahan auth (login baru, logout, token refresh)
+		const {
+			data: { subscription },
+		} = supabase.auth.onAuthStateChange((event, session) => {
+			if (event === "SIGNED_IN" && session?.user?.id) {
+				rrStore.initialize(session.user.id);
+			}
+			if (event === "SIGNED_OUT") {
+				rrStore.reset();
+			}
+		});
+
+		// 3. Cleanup saat layout di-destroy
+		return () => subscription.unsubscribe();
+	});
 </script>
 
 <div class="canvas-wrapper">
 	<main class="main-container grainy-bg">
 		<!-- Global Background Gradient Overlay -->
-		<div class="absolute inset-0 bg-gradient-to-b from-brand-purple/20 via-brand-pink/10 to-white -z-10 bg-fixed"></div>
-		
+		<div
+			class="absolute inset-0 bg-gradient-to-b from-brand-purple/20 via-brand-pink/10 to-white -z-10 bg-fixed"
+		></div>
+
 		<div class="page-content flex flex-col flex-1 w-full">
 			{@render children()}
 		</div>
@@ -22,7 +58,6 @@
 		align-items: center;
 		justify-content: center;
 	}
-
 	.main-container {
 		width: 100%;
 		max-width: 400px;
@@ -33,14 +68,12 @@
 		position: relative;
 		overflow-x: hidden;
 		box-shadow: 0 0 100px rgba(30, 46, 95, 0.05);
-		border-left: 2px solid #1E293B;
-		border-right: 2px solid #1E293B;
+		border-left: 2px solid #1e293b;
+		border-right: 2px solid #1e293b;
 	}
-
 	.grainy-bg {
 		position: relative;
 	}
-
 	.grainy-bg::before {
 		content: "";
 		position: absolute;

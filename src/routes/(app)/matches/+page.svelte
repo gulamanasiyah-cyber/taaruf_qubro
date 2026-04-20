@@ -6,153 +6,51 @@
 	import { onMount } from "svelte";
 	import { supabase } from "$lib/supabase";
 	import { toast } from "$lib/toast";
+	import PDrawer from "$lib/components/PDrawer.svelte";
 
-	let isRROpen = $state(true);
-	let checkingStatus = $state(true);
-	let mySelections = $state<any[]>([]);
+	let isRROpen = $derived(rrStore.isRROpen);
+	let checkingStatus = $derived(rrStore.loading);
+	let mySelections = $derived(rrStore.mySelections); // Yang saya pilih
+	let incomingRequests = $derived(rrStore.incomingRequests); // Yang memilih saya
 	let currentUserProfile = $state<any>(null);
 	let activeTab = $state("pilihan"); // 'pilihan' or 'panggilan'
-	let mutualMatches = $state<any[]>([]);
-	let incomingCalls = $state<any[]>([]);
 
-	onMount(async () => {
-		await loadData();
+	// Rating State
+	let isRatingDrawerOpen = $state(false);
+	let selectedForRating = $state<any>(null);
+	let isSubmitting = $state(false);
+	let isConfirming = $state(false);
+	let pendingDecision = $state("");
+
+	onMount(() => {
+		loadData();
 	});
 
 	async function loadData() {
-		checkingStatus = true;
-
-		// 1. Check System Settings (RR Gate)
-		const { data: systemSettings } = await supabase
-			.from("system_settings")
-			.select("*")
-			.single();
-
-		if (systemSettings) {
-			const isPastOpening =
-				systemSettings.rr_open_at &&
-				new Date() >= new Date(systemSettings.rr_open_at);
-			isRROpen = systemSettings.rr_enabled || isPastOpening;
-		}
-
-		// 2. Get current session
-		const {
-			data: { session },
-		} = await supabase.auth.getSession();
-
-		// 3. Fetch My Selections and Matches
+		const { data: { session } } = await supabase.auth.getSession();
 		if (session) {
 			const { data: profile } = await supabase
 				.from("generus")
 				.select("id, nama, user_id")
 				.eq("user_id", session.user.id)
 				.single();
-
 			currentUserProfile = profile;
-
+			
 			if (profile) {
-				// Fetch selections (who I selected)
-				const { data: sels } = await supabase
-					.from("romantic_queue")
-					.select(
-						`
-						id, 
-						target_id, 
-						target:generus!romantic_queue_target_id_fkey(
-							*, 
-							daerah(nama), 
-							desa(nama)
-						)
-					`,
-					)
-					.eq("requester_id", profile.id);
-
-				// Fetch matches (mutual)
-				const { data: matches } = await supabase
-					.from("romantic_matches")
-					.select(
-						`
-						*,
-						requester:generus!romantic_matches_requester_id_fkey(*),
-						target:generus!romantic_matches_target_id_fkey(*)
-					`,
-					)
-					.or(
-						`requester_id.eq.${profile.id},target_id.eq.${profile.id}`,
-					)
-					.eq("status", "active");
-
-				// Process selections with match status
-				if (sels) {
-					mySelections = sels.map((s) => {
-						const isMatched = matches?.some(
-							(m) =>
-								(m.requester_id === profile.id &&
-									m.target_id === s.target_id) ||
-								(m.target_id === profile.id &&
-									m.requester_id === s.target_id),
-						);
-
-						return {
-							id: s.id,
-							db_id: s.target_id,
-							nama: s.target.nama,
-							usia:
-								new Date().getFullYear() -
-								new Date(s.target.tanggal_lahir).getFullYear(),
-							foto: Array.isArray(s.target.foto)
-								? s.target.foto[0]
-								: s.target.foto?.split(",")[0] || "",
-							desa: s.target.desa?.nama || "-",
-							isMatched,
-						};
-					});
-				}
-
-				// Process mutual matches for "Panggilan" tab
-				if (matches) {
-					mutualMatches = matches.map((m) => {
-						const otherPerson =
-							m.requester_id === profile.id
-								? m.target
-								: m.requester;
-						return {
-							id: m.id,
-							person_id: otherPerson.id,
-							nama: otherPerson.nama,
-							usia:
-								new Date().getFullYear() -
-								new Date(
-									otherPerson.tanggal_lahir,
-								).getFullYear(),
-							foto: Array.isArray(otherPerson.foto)
-								? otherPerson.foto[0]
-								: otherPerson.foto?.split(",")[0] || "",
-							desa: otherPerson.desa?.nama || "-",
-							created_at: m.created_at,
-						};
-					});
-				}
-
-				// Fetch incoming calls (panggilan dari panitia)
-				const { data: calls } = await supabase
-					.from("romantic_calls")
-					.select("*")
-					.eq("generus_id", profile.id)
-					.eq("status", "pending")
-					.order("created_at", { ascending: false });
-
-				if (calls) {
-					incomingCalls = calls;
-				}
+				// Pastikan data terbaru ditarik saat masuk ke halaman ini
+				await rrStore.refreshData(profile.id);
 			}
 		}
-
-		checkingStatus = false;
 	}
 
 	const maxSlots = 3;
 	const emptySlots = $derived(maxSlots - mySelections.length);
+
+	// Max 5 slots for incoming requests
+	const maxIncomingSlots = 5;
+	const emptyIncomingSlots = $derived(
+		maxIncomingSlots - incomingRequests.length,
+	);
 
 	async function handleRemove(selectionId: string) {
 		const { error } = await supabase
@@ -163,77 +61,60 @@
 		if (error) {
 			toast.error("Gagal membatalkan pilihan: " + error.message);
 		} else {
-			mySelections = mySelections.filter((s) => s.id !== selectionId);
 			toast.success("Pilihan dibatalkan.");
-			await loadData(); // Refresh to update matches
 		}
 	}
 
-	async function handleAcceptCall(callId: string) {
-		const { error } = await supabase
-			.from("romantic_calls")
-			.update({
-				status: "accepted",
-				accepted_at: new Date().toISOString(),
-			})
-			.eq("id", callId);
-
-		if (error) {
-			toast.error("Gagal menerima panggilan: " + error.message);
-		} else {
-			toast.success(
-				"Panggilan diterima! Silakan menuju ke bilik Romantic Room.",
-			);
-			incomingCalls = incomingCalls.filter((c) => c.id !== callId);
-			// Redirect or show room info
-			goto("/romantic-room/bilik");
+	function openRatingDrawer(match: any) {
+		if (match.session_status !== 'end') {
+			toast.info("Tunggu sampai sesi mengobrol selesai untuk memberi penilaian.");
+			return;
 		}
+		selectedForRating = match;
+		isConfirming = false;
+		pendingDecision = "";
+		isRatingDrawerOpen = true;
 	}
 
 	function goToCatalog() {
 		goto("/catalog");
 	}
 
-	// Subscribe to real-time updates for matches and calls
-	onMount(() => {
-		const channel = supabase
-			.channel("romantic_updates")
-			.on(
-				"postgres_changes",
-				{
-					event: "INSERT",
-					schema: "public",
-					table: "romantic_matches",
-					filter: `target_id=eq.${currentUserProfile?.id}`,
-				},
-				() => {
-					loadData();
-					toast.success("Ada match baru! Cek tab Panggilan.");
-				},
-			)
-			.on(
-				"postgres_changes",
-				{
-					event: "INSERT",
-					schema: "public",
-					table: "romantic_calls",
-					filter: `generus_id=eq.${currentUserProfile?.id}`,
-				},
-				(payload) => {
-					incomingCalls = [payload.new, ...incomingCalls];
-					toast.success("Anda dipanggil ke Romantic Room!");
-				},
-			)
-			.subscribe();
+	async function submitRating() {
+		if (!selectedForRating || !pendingDecision || isSubmitting) return;
+		isSubmitting = true;
 
-		return () => {
-			supabase.removeChannel(channel);
-		};
-	});
+		// Tentukan kolom mana yang diupdate berdasarkan peran saya
+		const updatePayload: any = {};
+		if (selectedForRating.is_requester) {
+			updatePayload.status_requester = pendingDecision;
+		} else {
+			updatePayload.status_direquest = pendingDecision;
+		}
+
+		const { error } = await supabase
+			.from("romantic_queue")
+			.update(updatePayload)
+			.eq("id", selectedForRating.id);
+
+		if (error) {
+			console.error("DATABASE ERROR:", error);
+			toast.error("Gagal mengirim keputusan: " + error.message);
+		} else {
+			toast.success(`Keputusan '${pendingDecision}' tersimpan.`);
+			isRatingDrawerOpen = false;
+			isConfirming = false;
+			pendingDecision = "";
+			await loadData();
+		}
+		isSubmitting = false;
+	}
+
+	// Real-time updates handled by rrStore globally
 </script>
 
 <div
-	class="rr-page pb-24 flex flex-col h-full bg-ghost-white max-w-[400px] mx-auto min-h-[100dvh] border-x-2 border-black"
+	class="rr-page pb-24 flex flex-col h-full bg-ghost-white max-w-[400px] mx-auto min-h-[100dvh] border-x-2 border-black w-full"
 >
 	{#if checkingStatus}
 		<div class="flex-1 flex flex-col items-center justify-center p-8">
@@ -287,7 +168,7 @@
 				<span
 					class="px-4 py-1 bg-black text-white text-[0.6rem] font-bold rounded-full border-2 border-black uppercase shadow-[2px_2px_0px_#FFF]"
 				>
-					{mySelections.length} Terpilih
+					{rrStore.totalCount} Sesi Total
 				</span>
 			</div>
 
@@ -304,7 +185,7 @@
 							: 'text-gray-400'}"
 						type="button"
 					>
-						Memanggil
+						Memanggil ({mySelections.length})
 					</button>
 					<button
 						onclick={() => (activeTab = "panggilan")}
@@ -314,9 +195,7 @@
 							: 'text-gray-400'}"
 						type="button"
 					>
-						Panggilan {incomingCalls.length > 0
-							? `(${incomingCalls.length})`
-							: ""}
+						Dipanggil ({incomingRequests.length})
 					</button>
 				</div>
 			</div>
@@ -344,7 +223,11 @@
 						<!-- Selected Items -->
 						{#each mySelections as p}
 							<div
-								class="relative bg-white border-2 border-black rounded-xl overflow-hidden shadow-[2px_2px_0px_#000]"
+								class="relative bg-white border-2 border-black rounded-xl overflow-hidden shadow-[2px_2px_0px_#000] text-left hover:scale-[1.02] transition-transform cursor-pointer"
+								onclick={() => openRatingDrawer(p)}
+								role="button"
+								tabindex="0"
+								onkeydown={(e) => e.key === 'Enter' && openRatingDrawer(p)}
 							>
 								<div
 									class="h-[150px] bg-gray-50 flex items-center justify-center overflow-hidden border-b-2 border-black relative"
@@ -361,22 +244,32 @@
 										></i>
 									{/if}
 
-									{#if p.isMatched}
-										<div
-											class="absolute inset-0 bg-primary/20 flex items-center justify-center"
-										>
-											<div
-												class="bg-primary text-white text-[0.5rem] font-black px-2 py-1 border-2 border-black rotate-[-12deg] shadow-[2px_2px_0px_#000] uppercase"
-											>
-												Mutual Match!
+									<!-- Status Badge -->
+									{#if p.session_status === 'wait'}
+										<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-gray-400 text-white text-[0.5rem] font-black uppercase rounded border border-white">Antrean</div>
+									{:else if p.session_status === 'in-session'}
+										<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-primary text-white text-[0.5rem] font-black uppercase rounded border border-white animate-pulse">In Session</div>
+									{:else}
+										{@const myDecision = p.is_requester ? p.status_requester : p.status_direquest}
+										{@const isMatch = p.status_requester === 'Lanjut' && p.status_direquest === 'Lanjut'}
+										
+										{#if isMatch}
+											<div class="absolute bottom-2 left-2 px-3 py-1 bg-green-500 text-white text-[0.6rem] font-black uppercase rounded shadow-[4px_4px_0px_#000] border-2 border-black flex items-center gap-1.5 animate-bounce">
+												<i class="ph-fill ph-heart"></i> MATCH!
 											</div>
-										</div>
+										{:else if myDecision && myDecision !== 'Waiting' && myDecision !== 'Assigned'}
+											<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-black text-white text-[0.5rem] font-black uppercase rounded shadow-[2px_2px_0px_#FFF] border border-white">
+												{myDecision}
+											</div>
+										{:else}
+											<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-plum text-white text-[0.5rem] font-black uppercase rounded border border-white">Beri Nilai</div>
+										{/if}
 									{/if}
 
 									<!-- Remove Button -->
 									<button
 										class="absolute top-2 right-2 w-8 h-8 bg-white border-2 border-black rounded-full flex items-center justify-center text-rose-500 active:bg-gray-100 transition-colors shadow-[2px_2px_0px_#000] active:shadow-none active:translate-x-0.5 active:translate-y-0.5"
-										onclick={() => handleRemove(p.id)}
+										onclick={(e) => { e.stopPropagation(); handleRemove(p.id); }}
 										type="button"
 									>
 										<i class="ph-fill ph-heart text-base"
@@ -429,139 +322,118 @@
 						<p
 							class="text-[0.6rem] font-bold text-blue-800 uppercase tracking-widest text-center"
 						>
-							💡 Pilih maksimal 3 orang. Jika mutual match, Anda
-							akan dipanggil panitia.
+							💡 Pilih maksimal 3 orang. Yang memilih Anda akan
+							muncul di tab "Dipanggil".
 						</p>
 					</div>
 				{:else}
-					<!-- Tab: Status Panggilan -->
+					<!-- Tab: Incoming Requests (Yang Memanggil Saya) - SAME STYLE -->
 					<div
-						class="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-300"
+						class="bg-accent p-4 rounded-xl flex items-center gap-4 mb-8 border-2 border-black shadow-[4px_4px_0px_#000]"
 					>
-						{#if mutualMatches.length > 0}
-							<div class="space-y-4">
-								<h3
-									class="text-sm font-black uppercase tracking-widest text-gray-500"
-								>
-									Mutual Match
-								</h3>
-								{#each mutualMatches as match}
-									<div
-										class="p-4 bg-white border-2 border-black rounded-xl shadow-[4px_4px_0px_#000]"
-									>
-										<div class="flex items-center gap-4">
-											<div
-												class="w-16 h-16 bg-gray-100 border-2 border-black rounded-lg overflow-hidden"
-											>
-												{#if match.foto}
-													<img
-														src={match.foto}
-														alt={match.nama}
-														class="w-full h-full object-cover"
-													/>
-												{:else}
-													<div
-														class="w-full h-full flex items-center justify-center"
-													>
-														<i
-															class="ph-bold ph-user text-2xl text-gray-400"
-														></i>
-													</div>
-												{/if}
-											</div>
-											<div class="flex-1">
-												<h4
-													class="font-black text-base"
-												>
-													{match.nama}, {match.usia}
-												</h4>
-												<p
-													class="text-[0.6rem] font-bold text-gray-500 uppercase"
-												>
-													{match.desa}
-												</p>
-												<div
-													class="mt-2 inline-flex items-center gap-1 bg-green-100 px-2 py-0.5 rounded-full"
-												>
-													<i
-														class="ph-fill ph-heart text-green-600 text-xs"
-													></i>
-													<span
-														class="text-[0.6rem] font-black text-green-800 uppercase"
-														>Mutual Match!</span
-													>
-												</div>
-											</div>
-										</div>
-									</div>
-								{/each}
-							</div>
-						{/if}
+						<div
+							class="w-10 h-10 shrink-0 bg-white border-2 border-black rounded-lg flex items-center justify-center"
+						>
+							<i class="ph-bold ph-phone-call text-black text-xl"
+							></i>
+						</div>
+						<span
+							class="text-[0.65rem] font-black text-black leading-tight uppercase tracking-widest"
+							>Daftar peserta yang memilih Anda untuk sesi bilik.</span
+						>
+					</div>
 
-						{#if incomingCalls.length > 0}
-							<div class="space-y-4">
-								<h3
-									class="text-sm font-black uppercase tracking-widest text-gray-500 mt-6"
-								>
-									Panggilan Aktif
-								</h3>
-								{#each incomingCalls as call}
-									<div
-										class="p-6 bg-gradient-to-r from-primary/20 to-plum/20 border-4 border-black rounded-2xl shadow-[8px_8px_0px_#000] text-center animate-pulse"
-									>
-										<div
-											class="w-20 h-20 bg-white border-4 border-black rounded-full flex items-center justify-center mb-6 mx-auto"
-										>
-											<i
-												class="ph-bold ph-megaphone text-4xl text-primary animate-bounce"
-											></i>
-										</div>
-										<h3
-											class="text-xl font-black uppercase mb-2"
-										>
-											Anda Dipanggil!
-										</h3>
-										<p
-											class="text-[0.65rem] font-bold text-gray-700 uppercase leading-relaxed px-4 mb-6"
-										>
-											Silakan segera menuju ke bilik
-											Romantic Room.
-										</p>
-										<button
-											onclick={() =>
-												handleAcceptCall(call.id)}
-											class="w-full bg-black text-white py-3 rounded-xl font-black uppercase text-sm tracking-widest hover:bg-gray-800 transition-all border-2 border-black shadow-[4px_4px_0px_#000] active:shadow-none active:translate-x-0.5 active:translate-y-0.5"
-											type="button"
-										>
-											Konfirmasi Kedatangan
-										</button>
-									</div>
-								{/each}
-							</div>
-						{/if}
-
-						{#if mutualMatches.length === 0 && incomingCalls.length === 0}
+					<!-- Incoming Requests Grid (5 slots) -->
+					<div class="grid grid-cols-2 gap-4 mb-10">
+						<!-- Incoming Request Items -->
+						{#each incomingRequests as req}
 							<div
-								class="p-6 bg-white border-4 border-black rounded-3xl shadow-[8px_8px_0px_#000] text-center"
+								class="relative bg-white border-2 border-black rounded-xl overflow-hidden shadow-[2px_2px_0px_#000] text-left hover:scale-[1.02] transition-transform cursor-pointer"
+								onclick={() => openRatingDrawer(req)}
+								role="button"
+								tabindex="0"
+								onkeydown={(e) => e.key === 'Enter' && openRatingDrawer(req)}
 							>
 								<div
-									class="w-20 h-20 bg-soft-periwinkle/20 border-4 border-black rounded-full flex items-center justify-center mb-6 mx-auto"
+									class="h-[150px] bg-gray-50 flex items-center justify-center overflow-hidden border-b-2 border-black relative"
 								>
-									<i
-										class="ph-bold ph-megaphone text-4xl text-soft-periwinkle animate-bounce"
-									></i>
+									{#if req.foto}
+										<img
+											src={req.foto}
+											alt={req.nama}
+											class="w-full h-full object-cover"
+										/>
+									{:else}
+										<i
+											class="ph ph-user text-4xl text-gray-300"
+										></i>
+									{/if}
+
+									<!-- Status Badge -->
+									{#if req.session_status === 'wait'}
+										<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-gray-400 text-white text-[0.5rem] font-black uppercase rounded border border-white">Antrean</div>
+									{:else if req.session_status === 'in-session'}
+										<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-primary text-white text-[0.5rem] font-black uppercase rounded border border-white animate-pulse">In Session</div>
+									{:else}
+										{@const myDecision = req.is_requester ? req.status_requester : req.status_direquest}
+										{#if myDecision && myDecision !== 'Waiting' && myDecision !== 'Assigned'}
+											<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-black text-white text-[0.5rem] font-black uppercase rounded shadow-[2px_2px_0px_#FFF] border border-white">
+												{myDecision}
+											</div>
+										{:else}
+											<div class="absolute bottom-2 left-2 px-2 py-0.5 bg-plum text-white text-[0.5rem] font-black uppercase rounded border border-white">Beri Nilai</div>
+										{/if}
+									{/if}
 								</div>
-								<h3 class="text-xl font-black uppercase mb-2">
-									Belum Ada Panggilan
-								</h3>
-								<p
-									class="text-[0.65rem] font-bold text-gray-500 uppercase leading-relaxed px-4"
-								>
-									Nama Anda akan muncul di sini saat dipanggil
-									oleh Panitia ke Bilik Romantic Room.
-								</p>
+								<div class="p-3 bg-white">
+									<h4
+										class="font-black text-[0.7rem] truncate leading-none mb-1"
+									>
+										{req.nama}, {req.usia}
+									</h4>
+									<p
+										class="text-[0.6rem] font-bold text-gray-500 uppercase tracking-widest leading-none"
+									>
+										{req.desa}
+									</p>
+
+								</div>
 							</div>
+						{/each}
+
+						<!-- Empty Slots for Incoming (max 5) -->
+						{#if emptyIncomingSlots > 0}
+							{#each Array(emptyIncomingSlots) as _}
+								<div
+									class="h-[210px] bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex flex-col items-center justify-center gap-3"
+								>
+									<div
+										class="w-10 h-10 rounded-full bg-white border border-dashed border-gray-300 flex items-center justify-center"
+									>
+										<i
+											class="ph-bold ph-clock text-gray-400"
+										></i>
+									</div>
+									<span
+										class="text-[0.55rem] font-black text-gray-400 uppercase tracking-widest text-center px-2"
+										>Belum Ada Panggilan</span
+									>
+								</div>
+							{/each}
 						{/if}
+					</div>
+
+					<!-- Info Box -->
+					<div
+						class="bg-blue-50 p-4 rounded-xl border-2 border-black mb-6"
+					>
+						<p
+							class="text-[0.6rem] font-bold text-blue-800 uppercase tracking-widest text-center"
+						>
+							📞 Ini adalah daftar peserta yang memilih Anda.
+							Menunggu instruksi panitia jika terjadi kesesuaian
+							(match).
+						</p>
 					</div>
 				{/if}
 			</div>
@@ -569,8 +441,93 @@
 	{/if}
 
 	<!-- Standardized Bottom Nav -->
-	<PBottomNav selectedMatchCount={mySelections.length} />
+	<PBottomNav />
 </div>
+
+<!-- Drawer Penilaian / Keputusan Sesi -->
+<PDrawer
+	isOpen={isRatingDrawerOpen}
+	onClose={() => (isRatingDrawerOpen = false)}
+	title="Tentukan Keputusan"
+>
+	<div class="p-8 pb-16 space-y-8">
+		<div class="text-center space-y-4">
+			<div class="w-20 h-20 mx-auto bg-gray-50 border-4 border-black rounded-2xl overflow-hidden shadow-[4px_4px_0px_#000]">
+				{#if selectedForRating?.foto}
+					<img src={selectedForRating.foto} alt="" class="w-full h-full object-cover" />
+				{:else}
+					<div class="w-full h-full flex items-center justify-center text-3xl text-gray-300">
+						<i class="ph ph-user"></i>
+					</div>
+				{/if}
+			</div>
+			<div>
+				<h3 class="text-xl font-black uppercase text-black">{selectedForRating?.nama}</h3>
+				<p class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-widest">
+					Bagaimana kelanjutan dengan peserta ini?
+				</p>
+			</div>
+		</div>
+
+		<div class="grid grid-cols-1 gap-4">
+			{#if !isConfirming}
+				<button 
+					class="btn !bg-green-400 !text-black border-2 border-black font-black uppercase tracking-widest text-[0.75rem] py-5 shadow-[4px_4px_0px_#000] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-3"
+					onclick={() => { pendingDecision = 'Lanjut'; isConfirming = true; }}
+				>
+					<i class="ph-bold ph-heart text-xl"></i> LANJUT <i class="ph-bold ph-arrow-right"></i>
+				</button>
+
+				<button 
+					class="btn !bg-orange-300 !text-black border-2 border-black font-black uppercase tracking-widest text-[0.75rem] py-5 shadow-[4px_4px_0px_#000] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-3"
+					onclick={() => { pendingDecision = 'Ragu-ragu'; isConfirming = true; }}
+				>
+					<i class="ph-bold ph-mask-sad text-xl"></i> RAGU-RAGU
+				</button>
+
+				<button 
+					class="btn !bg-red-500 !text-white border-2 border-black font-black uppercase tracking-widest text-[0.75rem] py-5 shadow-[4px_4px_0px_#000] active:translate-y-1 active:shadow-none transition-all flex items-center justify-center gap-3"
+					onclick={() => { pendingDecision = 'Tidak Lanjut'; isConfirming = true; }}
+				>
+					<i class="ph-bold ph-x-circle text-xl"></i> TIDAK LANJUT
+				</button>
+			{:else}
+				<div class="space-y-4 animate-in fade-in zoom-in duration-300">
+					<div class="bg-black text-white p-6 border-2 border-black rounded-2xl text-center shadow-[4px_4px_0px_#333]">
+						<p class="text-[0.6rem] font-black uppercase tracking-widest mb-1 opacity-50">Konfirmasi Akhir</p>
+						<p class="text-xl font-black uppercase">YAKIN PILIH {pendingDecision}?</p>
+					</div>
+					<div class="grid grid-cols-2 gap-4">
+						<button 
+							class="btn !bg-primary !text-white border-2 border-black font-black uppercase tracking-widest text-[0.75rem] py-5 shadow-[4px_4px_0px_#000] active:translate-y-1 active:shadow-none"
+							onclick={submitRating}
+							disabled={isSubmitting}
+						>
+							{#if isSubmitting}
+								PROSES...
+							{:else}
+								YA, KIRIM!
+							{/if}
+						</button>
+						<button 
+							class="btn !bg-white !text-black border-2 border-black font-black uppercase tracking-widest text-[0.75rem] py-5 shadow-[4px_4px_0px_#000] active:translate-y-1 active:shadow-none"
+							onclick={() => (isConfirming = false)}
+							disabled={isSubmitting}
+						>
+							BATAL
+						</button>
+					</div>
+				</div>
+			{/if}
+		</div>
+
+		<div class="bg-gray-50 border-2 border-black border-dashed p-4 rounded-xl">
+			<p class="text-[0.6rem] font-bold text-gray-400 uppercase text-center leading-relaxed">
+				💡 Keputusan Anda bersifat final dan akan diolah oleh panitia untuk menentukan hasil akhir sesudah sesi.
+			</p>
+		</div>
+	</div>
+</PDrawer>
 
 <style>
 	.no-scrollbar::-webkit-scrollbar {

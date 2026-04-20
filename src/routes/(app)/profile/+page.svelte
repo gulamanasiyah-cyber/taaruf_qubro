@@ -43,6 +43,22 @@
 		await supabase.auth.signOut();
 		goto("/");
 	}
+
+	async function toggleVisibility() {
+		if (!profileData) return;
+		const nextState = !profileData.is_hidden;
+		const { error } = await supabase
+			.from("generus")
+			.update({ is_hidden: nextState })
+			.eq("id", profileData.id);
+
+		if (error) {
+			toast.error("Gagal memperbarui visibilitas: " + error.message);
+		} else {
+			profileData.is_hidden = nextState;
+			toast.success(nextState ? "Profil Anda sekarang disembunyikan" : "Profil Anda sekarang terlihat di katalog");
+		}
+	}
 </script>
 
 <div class="profile-page min-h-[100dvh] flex flex-col w-full max-w-[400px] mx-auto bg-ghost-white border-x-2 border-black">
@@ -81,10 +97,10 @@
 				</div>
 			</div>
 
-			<!-- Thumbnail Row for Multiple Photos -->
-			{#if profileData.photos && profileData.photos.length > 1}
-				<div class="px-8 mt-6">
-					<div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+			<!-- Thumbnail Row & QR Quick Link -->
+			<div class="px-8 mt-6 flex gap-4 items-center overflow-hidden">
+				<div class="flex-1 flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+					{#if profileData.photos && profileData.photos.length > 1}
 						{#each profileData.photos as photo, i}
 							{#if photo}
 								<button 
@@ -95,9 +111,21 @@
 								</button>
 							{/if}
 						{/each}
-					</div>
+					{/if}
 				</div>
-			{/if}
+
+				<button 
+					onclick={() => goto('/profile/barcode')}
+					class="w-16 h-16 shrink-0 bg-white border-2 border-black rounded-xl flex flex-col items-center justify-center shadow-[4px_4px_0px_#A086D9] active:shadow-none active:translate-y-1 transition-all group"
+				>
+					<img 
+						src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={profileData.nomor_unik || profileData.nomor_peserta || 'PDKT-ID'}" 
+						alt="QR" 
+						class="w-8 h-8 opacity-40 group-hover:opacity-100 transition-opacity"
+					/>
+					<span class="text-[0.45rem] font-black uppercase mt-1">ID PASS</span>
+				</button>
+			</div>
 
 			<!-- Profile Info Content -->
 			<div class="px-8 pt-8">
@@ -227,6 +255,15 @@
 
 				<!-- Action Button -->
 				<div class="mt-12 space-y-4">
+					{#if profileData.is_panitia}
+						<button 
+							class="btn w-full justify-center !bg-black !text-white border-2 border-black shadow-[4px_4px_0px_#A086D9] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all uppercase font-black text-[0.8rem]"
+							onclick={toggleVisibility}
+						>
+							<i class="ph-bold {profileData.is_hidden ? 'ph-eye' : 'ph-eye-closed'} mr-2 text-xl"></i>
+							{profileData.is_hidden ? 'Tampilkan Profil' : 'Sembunyikan Profil'}
+						</button>
+					{/if}
 					<button 
 						class="btn w-full justify-center !bg-white !text-black border-2 border-black shadow-[4px_4px_0px_#1E293B] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all uppercase font-black text-[0.8rem]"
 						onclick={() => goto('/profile/barcode')}
@@ -245,7 +282,7 @@
 	</div>
 
 	<!-- Standardized Bottom Nav -->
-	<PBottomNav selectedMatchCount={selectionCount} />
+	<PBottomNav />
 </div>
 
 <style>

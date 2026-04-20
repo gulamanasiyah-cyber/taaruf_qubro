@@ -59,9 +59,14 @@
 		if (!sess.session) {
 			goto("/login");
 		} else {
-			// Pre-fill name if empty
+			// Pre-fill data from metadata
 			if (!onboarding.data.nama) {
 				onboarding.updateData({ nama: sess.session.user.user_metadata.full_name });
+			}
+			
+			// Sync is_panitia from metadata (essential for OAuth flow)
+			if (sess.session.user.user_metadata.is_panitia) {
+				onboarding.updateData({ isPanitia: true });
 			}
 		}
 	});
@@ -170,6 +175,7 @@
 
 			let nomorPeserta = existingGen?.nomor_peserta;
 			let nomorUnik = existingGen?.nomor_unik;
+			let isPanitia = onboarding.data.isPanitia || existingGen?.is_panitia || false;
 
 			// 3. Generate IDs if new record
 			if (!nomorPeserta || !nomorUnik) {
@@ -197,6 +203,7 @@
 				makanan_minuman_favorit: onboarding.data.makananKesukaan,
 				foto: photos.filter((p) => p !== ""),
 				is_generus: true,
+				is_panitia: isPanitia,
 				nomor_peserta: nomorPeserta,
 				nomor_unik: nomorUnik,
 			};

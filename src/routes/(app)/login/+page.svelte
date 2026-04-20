@@ -44,6 +44,21 @@
 			goto("/catalog");
 		}
 	}
+
+	async function handleGoogleLogin() {
+		loading = true;
+		const { error } = await supabase.auth.signInWithOAuth({
+			provider: 'google',
+			options: {
+				redirectTo: window.location.origin + '/auth/callback'
+			}
+		});
+
+		if (error) {
+			toast.error("Gagal Login Google: " + error.message);
+			loading = false;
+		}
+	}
 </script>
 
 <div
@@ -173,9 +188,11 @@
 					</div>
 
 					<button
-						class="btn w-full justify-center !bg-white !text-black border-2 border-black !shadow-[4px_4px_0px_#1E293B] active:!shadow-none active:translate-x-1 active:translate-y-1 transition-all"
+						class="btn w-full justify-center !bg-white !text-black border-2 border-black !shadow-[4px_4px_0px_#1E293B] active:!shadow-none active:translate-x-1 active:translate-y-1 transition-all disabled:opacity-50"
+						onclick={handleGoogleLogin}
+						disabled={loading}
 					>
-						<i class="ph-bold ph-google-logo text-xl"></i> Masuk dengan Google
+						<i class="ph-bold ph-google-logo text-xl mr-2"></i> Masuk dengan Google
 					</button>
 				</div>
 			</div>

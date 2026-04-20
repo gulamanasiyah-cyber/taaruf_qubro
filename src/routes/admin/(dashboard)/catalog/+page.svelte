@@ -513,49 +513,51 @@
 
 <div class="space-y-8">
 	<header class="mb-10 space-y-6">
-		<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-6">
-			<div>
-				<h1 class="text-3xl font-black uppercase tracking-tighter leading-none mb-2">
+		<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-4 md:px-6">
+			<div class="text-center lg:text-left">
+				<h1 class="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none mb-2">
 					Database <span class="text-dusty-mauve">Generus</span>
 				</h1>
-				<p class="text-[0.65rem] font-bold text-gray-400 uppercase tracking-[0.2em]">
+				<p class="text-[0.6rem] md:text-[0.65rem] font-bold text-gray-400 uppercase tracking-[0.2em]">
 					Manajemen & Katalog Peserta PDKT 2.0
 				</p>
 			</div>
 
-			<div class="flex items-center gap-4 w-full lg:max-w-2xl">
+			<div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:max-w-2xl px-4 md:px-0">
 				<div
-					class="p-input flex-1 flex items-center gap-3 py-3 px-5 !bg-white !rounded-xl border-4 border-black shadow-[4px_4px_0px_#000]"
+					class="p-input flex-1 flex items-center gap-3 py-3 px-5 !bg-white !rounded-xl border-4 border-black shadow-[4px_4px_0px_#000] w-full"
 				>
-					<i class="ph-bold ph-magnifying-glass text-gray-400 text-xl"></i>
+					<i class="ph-bold ph-magnifying-glass text-gray-400 text-lg md:text-xl"></i>
 					<input
 						type="text"
 						placeholder="Cari nama atau No. Peserta..."
-						class="bg-transparent border-none outline-none font-black text-xs w-full placeholder:text-gray-300 uppercase"
+						class="bg-transparent border-none outline-none font-black text-[0.7rem] md:text-xs w-full placeholder:text-gray-300 uppercase"
 						bind:value={searchQuery}
 					/>
 				</div>
-				<button
-					class="h-14 px-6 btn !bg-primary !text-white flex items-center justify-center border-4 border-black rounded-xl transition-all active:translate-y-1 hover:brightness-110 shadow-[4px_4px_0px_#000] active:shadow-none font-black text-[0.7rem] uppercase tracking-widest"
-					onclick={() => (isCreateModalOpen = true)}
-				>
-					<i class="ph-bold ph-plus-circle mr-2 text-xl"></i> Tambah
-				</button>
-				<button
-					class="w-14 h-14 shrink-0 btn !bg-white !text-black p-0 flex items-center justify-center border-4 border-black rounded-xl transition-all active:translate-y-1 hover:bg-gray-50 shadow-[4px_4px_0px_#000] active:shadow-none"
-					onclick={() => (isFilterOpen = true)}
-				>
-					<i class="ph-bold ph-sliders-horizontal text-2xl"></i>
-				</button>
+				<div class="flex gap-3 w-full sm:w-auto">
+					<button
+						class="flex-1 sm:h-14 sm:px-6 py-3 btn !bg-primary !text-white flex items-center justify-center border-4 border-black rounded-xl transition-all active:translate-y-1 hover:brightness-110 shadow-[4px_4px_0px_#000] active:shadow-none font-black text-[0.7rem] uppercase tracking-widest"
+						onclick={() => (isCreateModalOpen = true)}
+					>
+						<i class="ph-bold ph-plus-circle mr-2 text-xl"></i> Tambah
+					</button>
+					<button
+						class="w-14 h-14 shrink-0 btn !bg-white !text-black p-0 flex items-center justify-center border-4 border-black rounded-xl transition-all active:translate-y-1 hover:bg-gray-50 shadow-[4px_4px_0px_#000] active:shadow-none"
+						onclick={() => (isFilterOpen = true)}
+					>
+						<i class="ph-bold ph-sliders-horizontal text-2xl"></i>
+					</button>
+				</div>
 			</div>
 		</div>
 
 		<!-- Quick Filter Tabs - Now Below the search bar -->
-		<div class="px-6">
-			<div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 border-b-4 border-black/5">
+		<div class="px-4 md:px-6">
+			<div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 border-b-4 border-black/5 -mx-4 px-4 md:mx-0 md:px-0">
 				{#each tabs as tab}
 					<button
-						class="p-chip whitespace-nowrap !rounded-xl !py-2 !px-5 {activeTab === tab
+						class="p-chip whitespace-nowrap !rounded-xl !py-2 !px-4 md:!px-5 text-[0.65rem] md:text-[0.75rem] flex-shrink-0 {activeTab === tab
 							? 'active bg-black text-white'
 							: 'bg-white text-black border-2 border-black hover:bg-gray-50'}"
 						onclick={() => (activeTab = tab)}
@@ -610,7 +612,7 @@
 	onClose={() => (isFilterOpen = false)}
 	title="Filter Katalog"
 >
-	<div class="p-8 lg:p-12 space-y-10 pb-20">
+	<div class="p-6 md:p-12 space-y-8 md:space-y-10 pb-20">
 		<!-- Range Umur -->
 		<div class="p-form-group">
 			<div class="flex justify-between items-center mb-6">
@@ -670,7 +672,7 @@
 		</div>
 
 		<!-- Desa, Daerah & Status -->
-		<div class="grid grid-cols-2 gap-4">
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
 			<div class="p-form-group">
 				<label class="p-label !mb-3 font-black text-[0.7rem] uppercase tracking-[0.2em] text-gray-500">Daerah</label>
 				<div class="relative">
@@ -785,8 +787,8 @@
 	title="Daftarkan Peserta Baru"
 	maxWidth="max-w-7xl"
 >
-	<div class="p-10 space-y-6 pb-16">
-		<div class="grid grid-cols-2 gap-4">
+	<div class="p-6 md:p-10 space-y-6 pb-16">
+		<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 			<div class="p-form-group col-span-2">
 				<label class="p-label uppercase text-xs">Nama Lengkap</label>
 				<input

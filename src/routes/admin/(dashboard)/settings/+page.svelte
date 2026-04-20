@@ -175,12 +175,12 @@
 </script>
 
 <div class="space-y-12 pb-24">
-	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-		<div>
-			<h1 class="text-4xl font-black uppercase tracking-tighter text-black">Pengaturan <span class="text-dusty-grape">Sistem</span></h1>
-			<p class="text-[0.8rem] font-bold text-gray-400 uppercase tracking-widest mt-2 px-1">Konfigurasi Akses & Manajemen Wilayah</p>
+	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-4 md:px-0">
+		<div class="text-center lg:text-left">
+			<h1 class="text-3xl md:text-4xl font-black uppercase tracking-tighter text-black">Pengaturan <span class="text-dusty-grape">Sistem</span></h1>
+			<p class="text-[0.75rem] md:text-[0.8rem] font-bold text-gray-400 uppercase tracking-widest mt-2 px-1">Konfigurasi Akses & Manajemen Wilayah</p>
 		</div>
-		<PButton variant="primary" onclick={updateSettings} disabled={isSaving}>
+		<PButton variant="primary" onclick={updateSettings} disabled={isSaving} fullWidth={true} class="lg:w-auto">
 			{#if isSaving}
 				MENYIMPAN... <i class="ph-bold ph-circle-notch animate-spin text-xl ml-2"></i>
 			{:else}
@@ -189,38 +189,38 @@
 		</PButton>
 	</header>
 
-	<div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+	<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 px-4 md:px-0">
 		<!-- System Controls -->
 		{#each [
 			{ key: 'registration', label: 'Registrasi Peserta', icon: 'ph-user-plus', color: 'bg-soft-periwinkle' },
 			{ key: 'login', label: 'Akses Login', icon: 'ph-sign-in', color: 'bg-dusty-grape' },
 			{ key: 'rr', label: 'Romantic Room', icon: 'ph-heart', color: 'bg-primary' }
 		] as feature}
-			<div class="p-card bg-white flex flex-col gap-6 group hover:-translate-y-1 transition-transform">
+			<div class="p-card-mobile md:p-card bg-white flex flex-col gap-6 group hover:-translate-y-1 transition-transform">
 				<div class="flex items-center justify-between">
 					<div class="flex items-center gap-4">
-						<div class="w-12 h-12 {feature.color} text-white rounded-xl flex items-center justify-center border-2 border-black shadow-[3px_3px_0px_#000]">
-							<i class="ph-bold {feature.icon} text-2xl"></i>
+						<div class="w-10 h-10 md:w-12 md:h-12 {feature.color} text-white rounded-xl flex items-center justify-center border-2 border-black shadow-[3px_3px_0px_#000]">
+							<i class="ph-bold {feature.icon} text-xl md:text-2xl"></i>
 						</div>
-						<h3 class="font-black uppercase text-sm tracking-tight">{feature.label}</h3>
+						<h3 class="font-black uppercase text-xs md:text-sm tracking-tight">{feature.label}</h3>
 					</div>
 					<label class="relative inline-flex items-center cursor-pointer">
 						<input type="checkbox" bind:checked={settings[`${feature.key}_enabled`]} class="sr-only peer">
-						<div class="w-14 h-8 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-black after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-2 after:border-black after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-green-400 border-2 border-black"></div>
+						<div class="w-12 h-7 md:w-14 md:h-8 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-black after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-2 after:border-black after:rounded-full after:h-5 after:w-5 md:after:h-6 md:after:w-6 after:transition-all peer-checked:bg-green-400 border-2 border-black"></div>
 					</label>
 				</div>
 
 				<div class="space-y-3 pt-6 border-t-2 border-black border-dashed">
-					<label class="text-[0.65rem] font-black uppercase text-gray-400 tracking-widest flex items-center gap-2">
+					<label class="text-[0.6rem] md:text-[0.65rem] font-black uppercase text-gray-400 tracking-widest flex items-center gap-2">
                         <i class="ph-bold ph-calendar"></i> Jadwal Buka Otomatis
                     </label>
 					<input
 						type="datetime-local"
-						class="p-input !h-12 !text-[0.8rem] !bg-gray-50 focus:!bg-white"
+						class="p-input !h-12 !text-[0.75rem] md:!text-[0.8rem] !bg-gray-50 focus:!bg-white"
 						value={formatDateTime(settings[`${feature.key}_open_at`])}
                         oninput={(e) => settings[`${feature.key}_open_at`] = e.currentTarget.value ? new Date(e.currentTarget.value).toISOString() : null}
 					>
-					<p class="text-[0.6rem] font-bold text-gray-400 italic">Kosongkan jika ingin dibuka secara manual.</p>
+					<p class="text-[0.55rem] md:text-[0.6rem] font-bold text-gray-400 italic">Kosongkan jika ingin dibuka secara manual.</p>
 				</div>
 			</div>
 		{/each}
@@ -229,30 +229,32 @@
 	<hr class="border-4 border-black"/>
 
 	<!-- Regional Management -->
-	<section class="space-y-8">
-		<div class="flex items-center justify-between">
-			<div>
-				<h2 class="text-2xl font-black uppercase tracking-tight">Daftar Wilayah (Daerah & Desa)</h2>
-				<p class="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Hierarki pembagian wilayah generus</p>
+	<section class="space-y-8 px-4 md:px-0">
+		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+			<div class="text-center md:text-left">
+				<h2 class="text-xl md:text-2xl font-black uppercase tracking-tight">Daftar Wilayah (Daerah & Desa)</h2>
+				<p class="text-[0.6rem] md:text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Hierarki pembagian wilayah generus</p>
 			</div>
 
 			{#if !isAddingDaerah}
 				<button
 					onclick={() => isAddingDaerah = true}
-					class="px-6 py-3 bg-black text-white rounded-xl border-4 border-black font-black uppercase text-xs tracking-widest hover:bg-gray-800 transition-all flex items-center gap-2"
+					class="w-full md:w-auto px-6 py-3 bg-black text-white rounded-xl border-4 border-black font-black uppercase text-[0.7rem] tracking-widest hover:bg-gray-800 transition-all flex items-center justify-center gap-2"
 				>
 					<i class="ph-bold ph-plus"></i> Tambah Daerah
 				</button>
 			{:else}
-				<div class="flex gap-2" in:fly={{ x: 20 }}>
+				<div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto" in:fly={{ x: 20 }}>
 					<input
 						type="text"
 						bind:value={newDaerahNama}
 						placeholder="Nama Daerah..."
-						class="p-input !h-12 w-64 !text-xs !rounded-xl"
+						class="p-input !h-12 w-full md:w-64 !text-xs !rounded-xl"
 					>
-					<button onclick={addDaerah} class="px-4 bg-green-400 border-4 border-black rounded-xl font-black text-xs uppercase shadow-[3px_3px_0px_#000] active:shadow-none active:translate-y-0.5">Simpan</button>
-					<button onclick={() => isAddingDaerah = false} class="px-4 bg-white border-4 border-black rounded-xl font-black text-xs uppercase">Batal</button>
+					<div class="flex gap-2">
+						<button onclick={addDaerah} class="flex-1 md:px-4 py-2 md:py-0 bg-green-400 border-4 border-black rounded-xl font-black text-xs uppercase shadow-[3px_3px_0px_#000] active:shadow-none active:translate-y-0.5">Simpan</button>
+						<button onclick={() => isAddingDaerah = false} class="flex-1 md:px-4 py-2 md:py-0 bg-white border-4 border-black rounded-xl font-black text-xs uppercase">Batal</button>
+					</div>
 				</div>
 			{/if}
 		</div>
@@ -364,6 +366,12 @@
         box-shadow: 8px 8px 0px #000;
         transition: all 0.2s;
     }
+	.p-card-mobile {
+		padding: 1.25rem;
+		border-radius: 1.25rem;
+		border: 4px solid black;
+		box-shadow: 6px 6px 0px #000;
+	}
     .p-card:hover {
         box-shadow: 12px 12px 0px #000;
         transform: translateY(-2px);
