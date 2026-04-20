@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDKT 2.0 - UI Explorer</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            /* Palette extracted from PDKT 2.0 Poster - Flattened & Lightened */
+            --pdkt-navy: #1E1B4B;           
+            --pdkt-purple-deep: #5B54A3;   /* Slightly lightened */
+            --pdkt-purple-mid: #8E86D8;    
+            --pdkt-lavender: #C4B9D6;      
+            --pdkt-lavender-light: #F0EDF7; 
+            --pdkt-cream: #FEFCE8;         
+            --pdkt-yellow: #FACC15;        
+            
+            --bg-main: #F8F7FF;            /* Light Lavender Tint */
+            --surface-solid: #FFFFFF;      /* Flat Solid Surface */
+            --surface-subtle: #EDE9FE;
+            
+            --text-main: #1E1B4B;          /* Dark Navy for contrast */
+            --text-muted: #6B7280;
+            
+            --radius-sm: 12px;
+            --radius-md: 20px;
+            --radius-lg: 28px;
+            
+            --font-body: 'Outfit', sans-serif;
+            --font-display: 'Fredoka', sans-serif;
+
+            --transition: all 0.25s ease;
+            --shadow-flat: 0 4px 0px rgba(91, 84, 163, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding: 40px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            margin-bottom: 60px;
+            border-bottom: 2px solid var(--pdkt-purple-deep);
+            padding-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        header h1 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            color: var(--pdkt-purple-deep);
+            letter-spacing: -0.02em;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            margin: 40px 0 20px;
+            color: var(--pdkt-purple-deep);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: var(--pdkt-lavender-light);
+        }
+
+        /* Color Palette Grid */
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .color-card {
+            background: var(--surface-solid);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            border: 2px solid var(--pdkt-lavender-light);
+            box-shadow: 4px 4px 0px var(--pdkt-lavender-light);
+        }
+
+        .swatch {
+            height: 120px;
+            border-radius: var(--radius-sm);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: flex-end;
+            padding: 10px;
+            font-weight: 800;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        /* Components Styling */
+        .component-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: var(--font-display);
+            padding: 12px 28px;
+            border-radius: var(--radius-xl);
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--pdkt-purple-deep);
+            color: white;
+            box-shadow: 0 4px 14px rgba(79, 74, 133, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: var(--pdkt-purple-mid);
+            transform: translateY(-2px);
+        }
+
+        .btn-accent {
+            background: var(--pdkt-yellow);
+            color: var(--pdkt-navy);
+            box-shadow: 0 4px 14px rgba(253, 224, 71, 0.3);
+        }
+
+        .btn-accent:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid var(--pdkt-lavender);
+            color: var(--pdkt-lavender);
+        }
+
+        .btn-outline:hover {
+            background: var(--pdkt-lavender);
+            color: var(--pdkt-navy);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--surface-solid);
+            border: 2px solid var(--pdkt-lavender-light);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            border-color: var(--pdkt-purple-mid);
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--pdkt-lavender-light);
+        }
+
+        .member-card {
+            width: 280px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 4px 4px 0px var(--pdkt-lavender-light);
+        }
+
+        .member-image {
+            width: 100%;
+            height: 200px;
+            background: var(--pdkt-lavender-light);
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .member-info h3 {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            margin-bottom: 4px;
+        }
+
+        .member-tag {
+            font-size: 0.8rem;
+            color: var(--pdkt-lavender);
+            background: rgba(156, 137, 184, 0.1);
+            padding: 2px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-bottom: 12px;
+        }
+
+        /* Info Container from Poster */
+        .poster-info-box {
+            background: var(--pdkt-cream);
+            color: var(--pdkt-navy);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            border: 1px solid rgba(0,0,0,0.1);
+            display: grid;
+            grid-template-columns: 1fr auto 1fr auto 1fr;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .info-divider {
+            width: 1px;
+            height: 40px;
+            border-left: 1px dashed rgba(30, 27, 75, 0.3);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+        }
+
+        .info-item i {
+            font-size: 1.5rem;
+            opacity: 0.7;
+        }
+
+        /* Inputs */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            width: 300px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--pdkt-purple-deep);
+        }
+
+        .input-control {
+            background: var(--surface-solid);
+            border: 2px solid var(--pdkt-lavender-light);
+            border-radius: var(--radius-sm);
+            padding: 12px 16px;
+            color: var(--text-main);
+            font-family: inherit;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .input-control:focus {
+            border-color: var(--pdkt-purple-mid);
+            background: #FFFFFF;
+        }
+
+        /* Badges */
+        .badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-active { background: #10B981; color: white; }
+        .badge-pending { background: #F59E0B; color: white; }
+        .badge-accent { background: var(--pdkt-yellow); color: var(--pdkt-navy); }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div>
+            <h1>PDKT 2.0</h1>
+            <p>Visual Language & UI Components</p>
+        </div>
+        <div style="font-size: 0.9rem; opacity: 0.6; text-align: right;">
+            Versi 1.0.0<br>
+            Design by Antigravity
+        </div>
+    </header>
+
+    <div class="section-title">Color Palette</div>
+    <div class="color-grid">
+        <div class="color-card">
+            <div class="swatch" style="background: var(--pdkt-navy); color: white;">#1E1B4B</div>
+            <p><strong>PDKT Navy</strong></p>
+            <small>Titles, Dark elements</small>
+        </div>
+        <div class="color-card">
+            <div class="swatch" style="background: var(--pdkt-purple-deep); color: white;">#4F4A85</div>
+            <p><strong>Primary Deep</strong></p>
+            <small>Primary Buttons, Branding</small>
+        </div>
+        <div class="color-card">
+            <div class="swatch" style="background: var(--pdkt-lavender); color: var(--pdkt-navy);">#9C89B8</div>
+            <p><strong>Soft Lavender</strong></p>
+            <small>Secondary elements, Tags</small>
+        </div>
+        <div class="color-card">
+            <div class="swatch" style="background: var(--pdkt-yellow); color: var(--pdkt-navy);">#FDE047</div>
+            <p><strong>Highlight Yellow</strong></p>
+            <small>CTA, Accent, Star glow</small>
+        </div>
+        <div class="color-card">
+            <div class="swatch" style="background: var(--pdkt-cream); color: var(--pdkt-navy);">#FEFCE8</div>
+            <p><strong>Warm Cream</strong></p>
+            <small>Info boxes, Backgrounds</small>
+        </div>
+    </div>
+
+    <div class="section-title">Typography & Buttons</div>
+    <div class="component-row">
+        <button class="btn btn-primary"><i class="ph-bold ph-user-plus"></i> Join Now</button>
+        <button class="btn btn-accent"><i class="ph-bold ph-shooting-star"></i> Explore Matches</button>
+        <button class="btn btn-outline">Learn More</button>
+    </div>
+
+    <div class="section-title">Form Elements</div>
+    <div class="component-row">
+        <div class="input-group">
+            <label>Username</label>
+            <input type="text" class="input-control" placeholder="@username">
+        </div>
+        <div class="input-group">
+            <label>Application Status</label>
+            <div style="display: flex; gap: 8px;">
+                <span class="badge badge-active">Active</span>
+                <span class="badge badge-accent">Featured</span>
+                <span class="badge badge-pending">Review</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Common Components</div>
+    <div class="component-row" style="flex-direction: column;">
+        
+        <p style="color: var(--pdkt-lavender); font-weight: 600;">Member Card Mockup</p>
+        <div class="card member-card">
+            <div class="member-image">
+                <i class="ph-duotone ph-user" style="font-size: 5rem; color: rgba(255,255,255,0.2)"></i>
+            </div>
+            <div class="member-info">
+                <span class="member-tag">Kuliah • Jaksel</span>
+                <h3>Daffa Rizwan</h3>
+                <p style="font-size: 0.9rem; opacity: 0.7; margin-bottom: 20px;">Hobi: Fotografi & Desain</p>
+                <button class="btn btn-primary" style="width: 100%; justify-content: center; padding: 10px;">
+                    Lihat Profil
+                </button>
+            </div>
+        </div>
+
+        <p style="color: var(--pdkt-lavender); font-weight: 600; margin-top: 20px;">Event Info Box (Poster Style)</p>
+        <div class="poster-info-box">
+            <div class="info-item">
+                <i class="ph-bold ph-calendar-blank"></i>
+                <div>
+                    <div style="font-size: 0.7rem; text-transform: uppercase;">Tanggal</div>
+                    <div>Minggu, 26 April</div>
+                </div>
+            </div>
+            <div class="info-divider"></div>
+            <div class="info-item">
+                <i class="ph-bold ph-clock"></i>
+                <div>
+                    <div style="font-size: 0.7rem; text-transform: uppercase;">Waktu</div>
+                    <div>08.00 - 15.00</div>
+                </div>
+            </div>
+            <div class="info-divider"></div>
+            <div class="info-item">
+                <i class="ph-bold ph-map-pin"></i>
+                <div>
+                    <div style="font-size: 0.7rem; text-transform: uppercase;">Lokasi</div>
+                    <div>Masjid Baitul Muttaqin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

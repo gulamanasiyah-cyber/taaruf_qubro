@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+	/* Neobrutalist Brand Tokens */
+	--color-dusty-mauve: #8E7B89;
+	--color-plum: #DC96D6;
+	--color-soft-periwinkle: #A086D9;
+	--color-ghost-white: #FBF8FC;
+	--color-dusty-grape: #5C5B83;
+
+	--color-primary: var(--color-dusty-grape);
+	--color-black: #1E293B;
+	--color-white: var(--color-ghost-white);
+	--color-gray-50: #F8FAFC;
+	--color-gray-100: #F1F5F9;
+	--color-gray-200: #E2E8F0;
+	--color-gray-400: #94A3B8;
+	--color-gray-500: #64748B;
+	--color-accent: var(--color-plum);
+	
+	/* Layout Tokens */
+	--border-thick: 2px solid var(--color-black);
+	--radius-md: 12px;
+	--radius-lg: 24px;
+	--shadow-brutal: 4px 4px 0px var(--color-black);
+}
+
+@layer base {
+	@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+	body {
+		@apply font-inter bg-ghost-white text-black antialiased leading-relaxed;
+	}
+}
+
+@layer components {
+	/* Prototype-Specific Components */
+	.p-step-indicator {
+		@apply flex gap-2 mb-6;
+	}
+
+	.p-step-dot {
+		@apply flex-1 h-1 rounded-sm bg-gray-200 transition-all;
+	}
+
+	.p-step-dot.active {
+		@apply bg-black;
+	}
+
+	.p-form-group {
+		@apply mb-4;
+	}
+
+	.p-label {
+		@apply block text-[0.75rem] font-bold text-gray-500 mb-1.5;
+	}
+
+	.p-input {
+		@apply w-full px-4 py-2.5 border-2 border-black rounded-lg font-medium text-sm bg-white focus:outline-none focus:bg-gray-50 transition-all;
+	}
+
+	/* Buttons as per Prototype */
+	.wire-btn {
+		@apply bg-primary text-white p-3.5 border-2 border-primary rounded-xl text-center font-bold text-[0.9rem] uppercase block transition-all active:scale-[0.98];
+	}
+
+	.btn {
+		@apply px-6 py-3 border-2 border-black rounded-xl font-extrabold uppercase cursor-pointer shadow-[2px_2px_0px_#1E293B] bg-white inline-flex gap-2 items-center text-[0.85rem] transition-all active:translate-x-0 active:translate-y-0 active:shadow-none hover:translate-x-[-1px] hover:translate-y-[-1px] hover:shadow-[3px_3px_0px_#1E293B];
+	}
+
+	.btn-black {
+		background-color: var(--color-primary);
+		color: white;
+		border-color: var(--color-primary);
+	}
+
+	.screen-actions {
+		@apply mt-auto flex flex-col gap-3;
+	}
+
+	.p-chip-grid {
+		@apply flex flex-wrap gap-2 mb-4;
+	}
+
+	.p-chip {
+		@apply px-3.5 py-1.5 border-2 border-black rounded-full font-extrabold text-[0.7rem] bg-white cursor-pointer transition-all;
+	}
+
+	.p-chip.active {
+		background-color: var(--color-primary);
+		color: white;
+		border-color: var(--color-primary);
+	}
+}
+
+@utility font-inter {
+  font-family: 'Inter', sans-serif;
+}

@@ -1,0 +1,1734 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDKT 2.0 - UI Showcase</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        :root {
+            --black: #1E293B;
+            --white: #FFFFFF;
+            --gray-50: #F8FAFC;
+            --gray-100: #F1F5F9;
+            --gray-200: #E2E8F0;
+            --gray-900: #0F172A;
+            --grid: #E2E8F0;
+            --primary: #5B54A3;
+            
+            --border-thick: 2px solid var(--black);
+            --radius-md: 12px;
+            --radius-lg: 24px;
+            --shadow: 4px 4px 0px var(--black);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--white);
+            color: var(--black);
+            line-height: 1.5;
+            overflow: auto; /* Allow both scrollbars */
+        }
+
+        .showcase-layout {
+            display: flex;
+            width: 5000px; /* Infinite Canvas Feel */
+            height: 5000px;
+            background-image: 
+                linear-gradient(var(--grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+            background-size: 20px 20px;
+            position: relative;
+        }
+
+        /* Sidebar Nav - Fixed Overlay */
+        .sidebar {
+            width: 280px;
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(20px);
+            border-right: var(--border-thick);
+            padding: 40px 24px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 1000;
+            box-shadow: 20px 0 50px rgba(0,0,0,0.05);
+        }
+
+        .sidebar h1 {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 32px;
+            text-transform: uppercase;
+        }
+
+        .nav-group {
+            span { margin-bottom: 20px; }
+            span.nav-group-label { margin-bottom: 12px; }
+            margin-bottom: 32px;
+        }
+
+        .nav-group-label {
+            font-size: 0.65rem;
+            font-weight: 900;
+            color: var(--gray-400);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .nav-item {
+            display: block;
+            margin-bottom: 8px;
+            padding: 12px 16px;
+            border: var(--border-thick);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--black);
+            font-weight: 800;
+            font-size: 0.85rem;
+            background: var(--white);
+            box-shadow: 2px 2px 0px var(--black);
+            transition: all 0.1s ease;
+        }
+
+        .nav-item:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px var(--black);
+        }
+
+        /* Onboarding Styles */
+        .p-step-indicator {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+        .p-step-dot {
+            flex: 1; height: 4px; background: var(--gray-200); border-radius: 2px;
+        }
+        .p-step-dot.active { background: var(--black); }
+
+        .p-chip-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .p-chip {
+            padding: 6px 14px;
+            border: var(--border-thick);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            background: var(--white);
+            cursor: pointer;
+        }
+
+        .p-chip.active {
+            background: var(--black);
+            color: var(--white);
+        }
+
+        .p-chip-add {
+            border-style: dashed;
+            color: var(--gray-400);
+        }
+
+        /* Canvas Area */
+        .canvas {
+            position: absolute;
+            left: 320px; /* Offset for sidebar */
+            top: 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 160px;
+            padding-right: 200px;
+            padding-bottom: 500px;
+        }
+
+        .section {
+            scroll-margin-top: 60px;
+            background: transparent;
+        }
+
+        .section-header {
+            margin-bottom: 48px;
+            padding-bottom: 16px;
+            border-bottom: 4px solid var(--black);
+            display: inline-block;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+        }
+
+        /* Component Showcase */
+        .grid-ui {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 32px;
+        }
+
+        .wire-card {
+            background: var(--white);
+            border: var(--border-thick);
+            padding: 24px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow);
+        }
+
+        .color-swatch {
+            height: 120px;
+            border-radius: 8px;
+            border: var(--border-thick);
+            margin-bottom: 12px;
+        }
+
+        /* Mobile Showcase */
+        .mobile-gallery {
+            display: flex;
+            gap: 40px;
+            overflow-x: auto;
+            padding: 20px 20px 60px;
+            margin: 0 -20px;
+        }
+
+        .phone-frame {
+            width: 375px;
+            height: 700px; /* Scaled down for showcase */
+            background: var(--white);
+            border: 10px solid var(--black);
+            border-radius: 40px;
+            flex-shrink: 0;
+            position: relative;
+            overflow-y: auto;
+            box-shadow: 12px 12px 0px var(--gray-200);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .phone-frame::-webkit-scrollbar { display: none; }
+
+        /* Scoped Screen Styles */
+        .screen-content {
+            padding: 24px;
+            flex: 1;
+            padding-bottom: 15px; /* Adjust for anchored button */
+            display: flex;
+            flex-direction: column;
+        }
+
+        .wire-btn {
+            background: var(--black);
+            color: var(--white);
+            padding: 14px;
+            border: var(--border-thick);
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 700;
+            text-decoration: none;
+            display: block;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .screen-actions {
+            margin-top: auto; /* Push the whole block to bottom */
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .phone-nav {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            right: 15px;
+            background: var(--white);
+            border: 2px solid var(--black);
+            border-radius: 30px;
+            height: 60px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .p-nav-item { color: var(--gray-400); font-size: 1.4rem; cursor: pointer; }
+        .p-nav-item.active { color: var(--black); }
+        .p-nav-item.heart-active { color: #E11D48; }
+
+        .p-placeholder {
+            width: 100%; height: 160px;
+            background: var(--gray-100);
+            border: 1px dashed var(--gray-400);
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.6rem; font-weight: 900; color: var(--gray-400);
+        }
+
+        .p-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .p-card { border: 1px solid var(--gray-200); border-radius: 12px; overflow: hidden; }
+        .p-card-body { padding: 10px; }
+        .p-card-name { font-weight: 800; font-size: 0.8rem; }
+        .p-card-meta { font-size: 0.7rem; color: var(--gray-500); }
+
+        .p-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 16px; }
+        .p-tab { padding: 6px 12px; border: 1px solid var(--gray-200); border-radius: 15px; font-size: 0.7rem; font-weight: 700; white-space: nowrap; }
+        .p-tab.active { background: var(--black); color: var(--white); border-color: var(--black); }
+
+        .p-form-group { margin-bottom: 16px; }
+        .p-label { display: block; font-size: 0.75rem; font-weight: 800; color: var(--gray-500); margin-bottom: 6px; }
+        .p-input { width: 100%; padding: 10px; border: 1px solid var(--gray-200); border-radius: 8px; font-size: 0.85rem; }
+
+        .frame-label {
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+        }
+
+        /* Atomic Utils */
+        .btn {
+            padding: 12px 24px;
+            border: var(--border-thick);
+            border-radius: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 2px 2px 0px var(--black);
+            background: var(--white);
+            display: inline-flex;
+            gap: 8px;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .btn-black { background: var(--black); color: var(--white); }
+
+        .p-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: var(--gray-100);
+            border: var(--border-thick);
+            border-radius: 6px;
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .p-progress-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--gray-100);
+            border: var(--border-thick);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .p-progress-fill {
+            height: 100%;
+            background: var(--black);
+        }
+
+        .placeholder-box {
+            background: var(--gray-100);
+            border: 1px dashed var(--gray-400);
+            width: 100%;
+            height: 140px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-400);
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+
+        /* Widget Styles */
+        .rundown-item {
+            display: flex;
+            gap: 16px;
+            padding: 12px 0;
+            border-bottom: 1px dashed var(--gray-200);
+        }
+
+        .time-box {
+            font-size: 0.7rem;
+            font-weight: 800;
+            min-width: 80px;
+            color: var(--gray-500);
+        }
+
+        .rundown-content h5 {
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        /* Drawer Styles */
+        .drawer-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            z-index: 100;
+        }
+
+        .drawer-sheet {
+            background: var(--white);
+            border-top: var(--border-thick);
+            border-left: var(--border-thick);
+            border-right: var(--border-thick);
+            border-radius: 24px 24px 0 0;
+            max-height: 90%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .drawer-handle {
+            width: 40px; height: 4px;
+            background: var(--gray-200);
+            border-radius: 2px;
+            margin: 12px auto;
+        }
+
+        .drawer-content {
+            padding: 0 24px 40px;
+            overflow-y: auto;
+        }
+
+        .data-section {
+            margin-bottom: 24px;
+        }
+
+        .data-section-title {
+            font-size: 0.65rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: var(--gray-400);
+            letter-spacing: 0.1em;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .data-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .data-label {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: var(--gray-500);
+        }
+
+        .data-value {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: var(--black);
+        }
+
+        /* Desktop Admin Styles */
+        .desktop-canvas {
+            margin-top: 100px;
+            padding: 40px;
+            background: #f0f0f0;
+            border-top: 8px solid var(--black);
+        }
+
+        .desktop-frame {
+            width: 1280px;
+            height: 800px;
+            background: var(--white);
+            border: var(--border-thick);
+            box-shadow: 20px 20px 0px var(--black);
+            display: flex;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        .admin-sidebar {
+            width: 240px;
+            background: #1E1B4B;
+            border-right: var(--border-thick);
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            color: white;
+        }
+
+        .sidebar-brand {
+            font-size: 1.5rem;
+            font-weight: 900;
+            margin-bottom: 40px;
+            color: var(--accent);
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item.active {
+            background: var(--accent);
+            color: var(--black);
+            border: 2px solid var(--black);
+            box-shadow: 4px 4px 0px var(--black);
+        }
+
+        .nav-item:hover:not(.active) {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .admin-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .admin-header {
+            height: 70px;
+            border-bottom: var(--border-thick);
+            padding: 0 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 32px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: white;
+            border: var(--border-thick);
+            padding: 20px;
+            box-shadow: 4px 4px 0px var(--black);
+        }
+
+        /* Data Table Styles */
+        .admin-table-container {
+            background: white;
+            border: var(--border-thick);
+            box-shadow: 8px 8px 0px var(--black);
+            overflow: hidden;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .admin-table th {
+            padding: 16px;
+            background: var(--gray-100);
+            border-bottom: var(--border-thick);
+            font-size: 0.75rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .admin-table td {
+            padding: 16px;
+            border-bottom: var(--border-thick);
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .admin-table tr:last-child td {
+            border-bottom: none;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="showcase-layout">
+    
+    <div class="sidebar">
+        <h1>PDKT 2.0 Showcase</h1>
+        
+        <div class="nav-group">
+            <span class="nav-group-label">Foundations</span>
+            <a href="#branding" class="nav-item">Colors & Fonts</a>
+            <a href="#atomic" class="nav-item">Atomic Elements</a>
+        </div>
+
+        <div class="nav-group">
+            <span class="nav-group-label">Functional Flows</span>
+            <a href="#onboarding" class="nav-item">Onboarding Flow</a>
+            <a href="#widgets" class="nav-item">Widgets & UI Blocks</a>
+            <a href="#screens" class="nav-item">App Screenshots</a>
+        </div>
+
+        <div class="nav-group">
+            <span class="nav-group-label">Documentation</span>
+            <a href="#database" class="nav-item">Data Architecture</a>
+        </div>
+    </div>
+
+    <div class="canvas">
+
+        <!-- Section: Onboarding Flow -->
+        <div id="onboarding" class="section">
+            <div class="section-header">
+                <h2>Onboarding Flow</h2>
+            </div>
+            <p style="margin-bottom: 40px; color: var(--gray-500); max-width: 600px;">Proses pengumpulan data peserta yang terbagi menjadi beberapa tahap untuk meningkatkan kenyamanan pengguna (Sesuai <code>DATABASE_SCHEMA.md</code>).</p>
+            
+            <div class="mobile-gallery">
+                <!-- Step 1: Basic -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content">
+                            <div class="p-step-indicator">
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot"></div>
+                                <div class="p-step-dot"></div>
+                                <div class="p-step-dot"></div>
+                                <div class="p-step-dot"></div>
+                            </div>
+                            <h3 style="font-weight: 900; margin-bottom: 8px;">Halo! 👋</h3>
+                            <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 32px;">Mari lengkapi profil dasar Anda dulu.</p>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Nama Lengkap</label>
+                                <div class="p-input" style="border: var(--border-thick);">Contoh: Fadhil Arrazi</div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Tanggal Lahir</label>
+                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">DD / MM / YYYY <i class="ph ph-calendar"></i></div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Jenis Kelamin</label>
+                                <div style="display: flex; gap: 12px;">
+                                    <div class="btn" style="flex: 1; font-size: 0.7rem; background: var(--black); color: white;">Laki-laki</div>
+                                    <div class="btn" style="flex: 1; font-size: 0.7rem;">Perempuan</div>
+                                </div>
+                            </div>
+                            
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Lanjut <i class="ph-bold ph-arrow-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">Step 01: Identitas Dasar</div>
+                </div>
+
+                <!-- Step 2: Location -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content">
+                            <div class="p-step-indicator">
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot"></div>
+                                <div class="p-step-dot"></div>
+                                <div class="p-step-dot"></div>
+                            </div>
+                            <h3 style="font-weight: 900; margin-bottom: 8px;">Domisili 🏠</h3>
+                            <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 32px;">Tentukan area asal pembinaan Anda.</p>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Asal Desa</label>
+                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Pilih Desa <i class="ph ph-caret-down"></i></div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Kelompok</label>
+                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Pilih Kelompok <i class="ph ph-caret-down"></i></div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Asal Daerah (KTP/Asal)</label>
+                                <div class="p-input" style="border: var(--border-thick);">Contoh: Kebumen, Jawa Tengah</div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Alamat Lengkap (Domisili)</label>
+                                <div class="p-input" style="border: var(--border-thick); height: 60px;">Tulis alamat rumah...</div>
+                            </div>
+                            
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Lanjut <i class="ph-bold ph-arrow-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">Step 02: Lokasi & Desa</div>
+                </div>
+
+                <!-- Step 3: Education & Work -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content">
+                            <div class="p-step-indicator">
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot"></div>
+                                <div class="p-step-dot"></div>
+                            </div>
+                            <h3 style="font-weight: 900; margin-bottom: 8px;">Pendidikan & Karir 🎓</h3>
+                            <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 32px;">Informasi akademik dan pekerjaan Anda.</p>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Pendidikan Terakhir</label>
+                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Pilih Pendidikan <i class="ph ph-caret-down"></i></div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Pekerjaan / Instansi</label>
+                                <div class="p-input" style="border: var(--border-thick);">Contoh: Software Engineer</div>
+                            </div>
+                            
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Lanjut <i class="ph-bold ph-arrow-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">Step 03: Pendidikan & Karir</div>
+                </div>
+
+                <!-- Step 4: Photo Upload -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content">
+                            <div class="p-step-indicator">
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot"></div>
+                            </div>
+                            <h3 style="font-weight: 900; margin-bottom: 8px;">Upload Foto 📸</h3>
+                            <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 24px;">Bantulah orang lain mengenal Anda dengan foto terbaik.</p>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px;">
+                                <div style="grid-column: span 2; grid-row: span 2; height: 210px; background: var(--gray-100); border: 2px dashed var(--gray-300); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--gray-400);">
+                                    <i class="ph ph-camera" style="font-size: 2rem; margin-bottom: 8px;"></i>
+                                    <span style="font-size: 0.6rem; font-weight: 800;">FOTO UTAMA</span>
+                                </div>
+                                <div style="height: 100px; background: var(--gray-100); border: 1px dashed var(--gray-300); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                                    <i class="ph ph-plus"></i>
+                                </div>
+                                <div style="height: 100px; background: var(--gray-100); border: 1px dashed var(--gray-300); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                                    <i class="ph ph-plus"></i>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 32px;">
+                                <div style="height: 100px; background: var(--gray-100); border: 1px dashed var(--gray-300); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                                    <i class="ph ph-plus"></i>
+                                </div>
+                                <div style="height: 100px; background: var(--gray-100); border: 1px dashed var(--gray-300); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                                    <i class="ph ph-plus"></i>
+                                </div>
+                                <div style="height: 100px; background: var(--gray-100); border: 1px dashed var(--gray-300); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--gray-400);">
+                                    <i class="ph ph-plus"></i>
+                                </div>
+                            </div>
+                            
+                            <p style="font-size: 0.7rem; color: var(--gray-400); font-weight: 700;">* Minimal upload 3 foto terbaik Anda.</p>
+
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Lanjut <i class="ph-bold ph-arrow-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">Step 04: Upload Foto</div>
+                </div>
+
+                <!-- Step 5: Social/Hobby -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content">
+                            <div class="p-step-indicator">
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                                <div class="p-step-dot active"></div>
+                            </div>
+                            <h3 style="font-weight: 900; margin-bottom: 8px;">Minat & Suku 🎨</h3>
+                            <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 32px;">Bantu kami mengenal Anda lebih dekat.</p>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Hobi</label>
+                                <div class="p-chip-grid">
+                                    <div class="p-chip active">Futsal</div>
+                                    <div class="p-chip">Membaca</div>
+                                    <div class="p-chip active">Design</div>
+                                    <div class="p-chip">Hiking</div>
+                                    <div class="p-chip">Catur</div>
+                                    <div class="p-chip p-chip-add"><i class="ph-bold ph-plus"></i> Kustom</div>
+                                </div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Suku</label>
+                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Jawa <i class="ph ph-caret-down"></i></div>
+                            </div>
+                            <div class="p-form-group">
+                                <label class="p-label">Media Sosial (Instagram)</label>
+                                <div class="p-input" style="border: var(--border-thick);">@username</div>
+                            </div>
+                            
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Selesai <i class="ph-bold ph-check"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">Step 04: Personalisasi</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Branding -->
+        <div id="branding" class="section">
+            <div class="section-header">
+                <h2>Foundations</h2>
+            </div>
+            <div class="grid-ui" style="margin-bottom: 40px;">
+                <div>
+                    <div class="color-swatch" style="background: #1E293B;"></div>
+                    <strong>PDKT Navy</strong>
+                    <p style="font-size: 0.8rem; color: var(--gray-500);">Primary Text & Structural Borders</p>
+                </div>
+                <div>
+                    <div class="color-swatch" style="background: #5B54A3;"></div>
+                    <strong>PDKT Purple</strong>
+                    <p style="font-size: 0.8rem; color: var(--gray-500);">Brand Identity Color</p>
+                </div>
+                <div>
+                    <div class="color-swatch" style="background: #FACC15;"></div>
+                    <strong>Glow Yellow</strong>
+                    <p style="font-size: 0.8rem; color: var(--gray-500);">Focus States & Important Badges</p>
+                </div>
+            </div>
+            
+            <div class="wire-card">
+                <span class="p-badge" style="margin-bottom: 12px;">TYPOGRAPHY: INTER</span>
+                <div style="display: grid; gap: 16px;">
+                    <h1 style="font-size: 3rem; font-weight: 900;">Heading 1 - Display</h1>
+                    <h2 style="font-size: 2rem; font-weight: 800;">Heading 2 - Section</h2>
+                    <h3 style="font-size: 1.25rem; font-weight: 700;">Heading 3 - Card Title</h3>
+                    <p>Body copy for descriptions, notes, and general information about participants.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Atomic -->
+        <div id="atomic" class="section">
+            <div class="section-header">
+                <h2>Atomic Elements</h2>
+            </div>
+            <div class="grid-ui">
+                <div class="wire-card">
+                    <p class="nav-group-label">Interactive Items</p>
+                    <div style="display: flex; flex-direction: column; gap: 12px;">
+                        <button class="btn">Default Button</button>
+                        <button class="btn btn-black">Action Button</button>
+                        <button class="btn" style="background: var(--accent); color: var(--black);">Focus Action</button>
+                    </div>
+                </div>
+                <div class="wire-card">
+                    <p class="nav-group-label">Status & Indicators</p>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+                        <span class="p-badge">Online</span>
+                        <span class="p-badge" style="background: var(--black); color: white;">Verified</span>
+                        <span class="p-badge" style="background: var(--accent); border-color: var(--black); color: var(--black);">Featured</span>
+                    </div>
+                    <p style="font-size: 0.7rem; font-weight: 800; margin-bottom: 8px;">PROGRESS STATE</p>
+                    <div class="p-progress-bar">
+                        <div class="p-progress-fill" style="width: 65%;"></div>
+                    </div>
+                </div>
+                <div class="wire-card">
+                    <p class="nav-group-label">Authentication Icons</p>
+                    <div style="display: flex; gap: 16px;">
+                        <div class="btn" style="width: 50px; height: 50px; justify-content: center;"><i class="ph-bold ph-google-logo" style="font-size: 1.5rem;"></i></div>
+                        <div class="btn" style="width: 50px; height: 50px; justify-content: center;"><i class="ph-bold ph-apple-logo" style="font-size: 1.5rem;"></i></div>
+                        <div class="btn" style="width: 50px; height: 50px; justify-content: center;"><i class="ph-bold ph-facebook-logo" style="font-size: 1.5rem;"></i></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Widgets -->
+        <div id="widgets" class="section">
+            <div class="section-header">
+                <h2>Widgets & UI Blocks</h2>
+            </div>
+            <div class="grid-ui">
+                <!-- Rundown Widget -->
+                <div class="wire-card">
+                    <h4 style="font-weight: 900; margin-bottom: 20px;"><i class="ph-bold ph-list-numbers"></i> SESI RUNDOWN</h4>
+                    <div class="rundown-item">
+                        <div class="time-box">08:00 - 09:00</div>
+                        <div class="rundown-content">
+                            <h5>Registrasi Peserta</h5>
+                            <p style="font-size: 0.75rem; color: var(--gray-500);">Lantai 1, Meja Utama</p>
+                        </div>
+                    </div>
+                    <div class="rundown-item">
+                        <div class="time-box">09:00 - 10:30</div>
+                        <div class="rundown-content">
+                            <h5>Pembukaan & Taaruf</h5>
+                            <p style="font-size: 0.75rem; color: var(--gray-500);">Main Hall</p>
+                        </div>
+                    </div>
+                    <div class="rundown-item" style="border: none;">
+                        <div class="time-box">10:30 - 12:00</div>
+                        <div class="rundown-content">
+                            <h5>Sesi PDKT 1-on-1</h5>
+                            <p style="font-size: 0.75rem; color: var(--gray-500);">Meeting Area</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Widget -->
+                <div class="wire-card">
+                    <h4 style="font-weight: 900; margin-bottom: 20px;"><i class="ph-bold ph-chart-bar"></i> LIVE STATS</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                        <div style="text-align: center; border: 1px solid var(--gray-200); padding: 12px; border-radius: 12px;">
+                            <span style="font-size: 1.5rem; font-weight: 900;">142</span>
+                            <span style="display: block; font-size: 0.6rem; font-weight: 800; color: var(--gray-400);">PESERTA</span>
+                        </div>
+                        <div style="text-align: center; border: 1px solid var(--gray-200); padding: 12px; border-radius: 12px;">
+                            <span style="font-size: 1.5rem; font-weight: 900;">12</span>
+                            <span style="display: block; font-size: 0.6rem; font-weight: 800; color: var(--gray-400);">VILLAGES</span>
+                        </div>
+                    </div>
+                    <div style="margin-top: 20px;">
+                        <p style="font-size: 0.75rem; font-weight: 700; display: flex; justify-content: space-between; margin-bottom: 8px;">
+                            <span>Male Ratio</span>
+                            <span>52%</span>
+                        </p>
+                        <div class="p-progress-bar">
+                            <div class="p-progress-fill" style="width: 52%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Screens -->
+        <div id="screens" class="section">
+            <div class="section-header">
+                <h2>App Screens Gallery</h2>
+            </div>
+            <p style="margin-bottom: 32px; color: var(--gray-500);">Interactive high-fidelity wireframes integrated into the master file.</p>
+            
+            <div class="mobile-gallery">
+                <!-- Login Screen -->
+                <div>
+                    <div class="phone-frame" style="background: var(--gray-50);">
+                        <div class="screen-content" style="display: flex; flex-direction: column; justify-content: center;">
+                            <h2 style="font-size: 2rem; font-weight: 900; margin-bottom: 8px;">Selamat Datang.</h2>
+                            <p style="font-size: 0.85rem; color: var(--gray-500); margin-bottom: 32px;">Masuk ke akun PDKT 2.0 Anda.</p>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Email</label>
+                                <div class="p-input" style="border: var(--border-thick);">name@domain.com</div>
+                            </div>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Password</label>
+                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">•••••••• <i class="ph ph-eye"></i></div>
+                            </div>
+                            
+                            <div style="text-align: right; margin-bottom: 24px;">
+                                <a href="#" style="font-size: 0.75rem; font-weight: 800; color: var(--black); text-decoration: none;">Lupa Password?</a>
+                            </div>
+                            
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Masuk Sekarang</div>
+                                
+                                <div style="margin: 8px 0; display: flex; align-items: center; gap: 12px;">
+                                    <div style="flex: 1; height: 1px; background: var(--gray-200);"></div>
+                                    <span style="font-size: 0.7rem; font-weight: 800; color: var(--gray-400);">ATAU</span>
+                                    <div style="flex: 1; height: 1px; background: var(--gray-200);"></div>
+                                </div>
+                                
+                                <div class="wire-btn" style="background: white; color: var(--black); border: var(--border-thick); display: flex; align-items: center; justify-content: center; gap: 12px;">
+                                    <i class="ph-bold ph-google-logo" style="font-size: 1.2rem;"></i> Masuk dengan Google
+                                </div>
+                                
+                                <p style="margin-top: 16px; text-align: center; font-size: 0.8rem; font-weight: 700;">
+                                    Belum punya akun? <span style="color: #5B54A3;">Daftar</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">00. Login / Auth</div>
+                </div>
+
+                <!-- Google Auth Selector -->
+                <div>
+                    <div class="phone-frame" style="background: var(--white);">
+                        <div class="screen-content">
+                            <div style="text-align: center; margin-top: 40px; margin-bottom: 32px;">
+                                <i class="ph-bold ph-google-logo" style="font-size: 3rem; color: #4285F4;"></i>
+                                <h3 style="font-size: 1.25rem; font-weight: 800; margin-top: 16px;">Sign in with Google</h3>
+                                <p style="font-size: 0.8rem; color: var(--gray-500);">to continue to <strong>PDKT 2.0</strong></p>
+                            </div>
+
+                            <div style="display: flex; flex-direction: column; gap: 1px; background: var(--gray-200); border: 1px solid var(--gray-200); border-radius: 12px; overflow: hidden;">
+                                <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: white;">
+                                    <div style="width: 40px; height: 40px; background: #5B54A3; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-weight: 900;">A</div>
+                                    <div>
+                                        <div style="font-size: 0.85rem; font-weight: 800;">Ahmad Fauzi</div>
+                                        <div style="font-size: 0.75rem; color: var(--gray-500);">ahmad.fauzi@gmail.com</div>
+                                    </div>
+                                </div>
+                                <div style="display: flex; align-items: center; gap: 16px; padding: 16px; background: white;">
+                                    <div style="width: 40px; height: 40px; border: 1px solid var(--gray-200); border-radius: 50%; display: flex; align-items: center; justify-content: center;"><i class="ph ph-user"></i></div>
+                                    <div>
+                                        <div style="font-size: 0.85rem; font-weight: 800;">Use another account</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p style="margin-top: 32px; font-size: 0.7rem; color: var(--gray-400); line-height: 1.4;">
+                                To continue, Google will share your name, email address, language preference, and profile picture with PDKT 2.0.
+                            </p>
+                            
+                            <div class="wire-btn" style="background: transparent; color: #4285F4; border: none; font-size: 0.7rem; margin-top: auto; text-transform: none;">English (United States) <i class="ph ph-caret-down"></i></div>
+                        </div>
+                    </div>
+                    <div class="frame-label">00. Google Account Selector</div>
+                </div>
+
+                <!-- Registration Screen -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content">
+                            <h3 style="font-size: 1.5rem; font-weight: 900; margin-bottom: 8px;">Buat Akun.</h3>
+                            <p style="font-size: 0.8rem; color: var(--gray-500); margin-bottom: 24px;">Mulai perjalanan silaturahim Anda.</p>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Nama Lengkap</label>
+                                <div class="p-input" style="border: var(--border-thick);">Contoh: Ahmad Fauzi</div>
+                            </div>
+                            
+                            <div class="p-form-group">
+                                <label class="p-label">Email</label>
+                                <div class="p-input" style="border: var(--border-thick);">name@domain.com</div>
+                            </div>
+
+                            <div class="p-form-group">
+                                <label class="p-label">Password</label>
+                                <div class="p-input" style="border: var(--border-thick);">••••••••</div>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin: 16px 0;">
+                                <div style="width: 20px; height: 20px; border: var(--border-thick); border-radius: 4px; flex-shrink: 0; background: var(--black); display: flex; align-items: center; justify-content: center; color: white; font-size: 0.6rem;"><i class="ph-bold ph-check"></i></div>
+                                <p style="font-size: 0.7rem; color: var(--gray-500);">Saya menyetujui Syarat & Ketentuan yang berlaku.</p>
+                            </div>
+
+                            <div style="margin: 24px 0; display: flex; align-items: center; gap: 12px;">
+                                <div style="flex: 1; height: 1px; background: var(--gray-200);"></div>
+                                <span style="font-size: 0.7rem; font-weight: 800; color: var(--gray-400);">ATAU</span>
+                                <div style="flex: 1; height: 1px; background: var(--gray-200);"></div>
+                            </div>
+
+                            <div class="wire-btn" style="background: white; color: var(--black); border: var(--border-thick); display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 12px;">
+                                <i class="ph-bold ph-google-logo" style="font-size: 1.2rem;"></i> Daftar dengan Google
+                            </div>
+                            
+                            <div class="wire-btn" style="background: var(--black); color: white;">Daftar Akun</div>
+
+                            <p style="margin-top: 24px; text-align: center; font-size: 0.8rem; font-weight: 700;">
+                                Sudah punya akun? <span style="color: #5B54A3;">Masuk</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="frame-label">00. User Registration</div>
+                </div>
+
+                <!-- Catalog Screen -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content">
+                            <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 20px;">Katalog Peserta</h3>
+                            <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+                                <div style="flex: 1; padding: 12px; background: var(--gray-100); border-radius: 12px; font-size: 0.8rem; color: var(--gray-400); border: var(--border-thick); display: flex; align-items: center; gap: 8px;">
+                                    <i class="ph ph-magnifying-glass"></i> Cari nama...
+                                </div>
+                                <div class="btn" style="width: 48px; padding: 0; justify-content: center; background: var(--black); color: white;">
+                                    <i class="ph-bold ph-sliders" style="font-size: 1.25rem;"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="p-tabs">
+                                <div class="p-tab active">Semua</div>
+                                <div class="p-tab">Cengkareng</div>
+                                <div class="p-tab">Kuliah</div>
+                            </div>
+                            
+                            <div class="p-grid">
+                                <div class="p-card" style="border: var(--border-thick);">
+                                    <div class="p-placeholder" style="height: 120px; margin-bottom: 0; border-radius: 0; border: none;">FOTO</div>
+                                    <div class="p-card-body">
+                                        <div class="p-card-name">Zahra, 22</div>
+                                        <div class="p-card-meta">Cengkareng</div>
+                                    </div>
+                                </div>
+                                <div class="p-card" style="border: var(--border-thick);">
+                                    <div class="p-placeholder" style="height: 120px; margin-bottom: 0; border-radius: 0; border: none;">FOTO</div>
+                                    <div class="p-card-body">
+                                        <div class="p-card-name">Daffa, 24</div>
+                                        <div class="p-card-meta">Cengkareng</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="phone-nav">
+                            <div class="p-nav-item active"><i class="ph ph-magnifying-glass"></i></div>
+                            <div class="p-nav-item"><i class="ph ph-heart"></i></div>
+                            <div class="p-nav-item"><i class="ph ph-user-circle"></i></div>
+                        </div>
+                    </div>
+                    <div class="frame-label">01. Katalog / Discovery</div>
+                </div>
+
+                <!-- Romantic Room Screen (Mandiri Selection) -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content" style="background: var(--white);">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                                <h3 style="font-size: 1.25rem; font-weight: 900;">Romantic Room</h3>
+                                <span class="p-badge" style="background: #E11D48; color: white;">3 TERPILIH</span>
+                            </div>
+
+                            <div style="background: #FACC15; border: var(--border-thick); padding: 12px; border-radius: 12px; margin-bottom: 20px; display: flex; align-items: center; gap: 10px;">
+                                <i class="ph-fill ph-warning-circle" style="font-size: 1.25rem;"></i>
+                                <span style="font-size: 0.8rem; font-weight: 800;">Pilih maksimal 3 peserta</span>
+                            </div>
+
+                            <div class="p-grid" style="margin-bottom: 32px;">
+                                <!-- Selection Item 1 -->
+                                <div class="p-card" style="border: var(--border-thick);">
+                                    <div class="p-placeholder" style="height: 120px; margin-bottom: 0; border-radius: 0; border: none;">FOTO</div>
+                                    <div class="p-card-body">
+                                        <div class="p-card-name">Alya, 22</div>
+                                        <div class="p-card-meta">Cengkareng</div>
+                                    </div>
+                                    <div style="position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #E11D48;">
+                                        <i class="ph-fill ph-heart" style="color: #E11D48; font-size: 1rem;"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Selection Item 2 -->
+                                <div class="p-card" style="border: var(--border-thick);">
+                                    <div class="p-placeholder" style="height: 120px; margin-bottom: 0; border-radius: 0; border: none;">FOTO</div>
+                                    <div class="p-card-body">
+                                        <div class="p-card-name">Putri, 24</div>
+                                        <div class="p-card-meta">Kalideres</div>
+                                    </div>
+                                    <div style="position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 2px solid #E11D48;">
+                                        <i class="ph-fill ph-heart" style="color: #E11D48; font-size: 1rem;"></i>
+                                    </div>
+                                </div>
+
+                                <!-- Add Choice Placeholder -->
+                                <div class="p-card" style="border: 2px dashed var(--gray-300); background: var(--gray-50); display: flex; flex-direction: column; align-items: center; justify-content: center; height: 180px; gap: 8px;">
+                                    <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--white); border: 2px dashed var(--gray-300); display: flex; align-items: center; justify-content: center;">
+                                        <i class="ph-bold ph-plus" style="color: var(--gray-400); font-size: 1.25rem;"></i>
+                                    </div>
+                                    <span style="font-size: 0.7rem; font-weight: 800; color: var(--gray-400);">TAMBAH PILIHAN</span>
+                                </div>
+                            </div>
+
+                            <div class="wire-card" style="background: var(--accent); border-color: var(--black); box-shadow: 4px 4px 0px var(--black);">
+                                <h4 style="font-weight: 900; font-size: 0.9rem; margin-bottom: 4px;">Info Sesi Bilik</h4>
+                                <p style="font-size: 0.75rem;">Sesi 1-on-1 akan dimulai serentak pada pukul **14:00 WIB**. Pastikan Anda standby.</p>
+                            </div>
+
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Mulai Sesi Bilik <i class="ph ph-sparkles"></i></div>
+                            </div>
+                        </div>
+                        <div class="phone-nav">
+                            <div class="p-nav-item"><i class="ph ph-magnifying-glass"></i></div>
+                            <div class="p-nav-item active heart-active"><i class="ph-fill ph-heart"></i></div>
+                            <div class="p-nav-item"><i class="ph ph-user-circle"></i></div>
+                        </div>
+                    </div>
+                    <div class="frame-label">02. Romantic Room: Terpilih</div>
+                </div>
+
+                <!-- Profile Screen -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content" style="padding: 0; background: var(--white);">
+                            <!-- Full width hero photo -->
+                            <div style="width: 100%; height: 220px; background: var(--gray-100); border-bottom: var(--border-thick); position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                <i class="ph-bold ph-user" style="font-size: 5rem; color: var(--gray-300);"></i>
+                                <div style="position: absolute; bottom: 12px; right: 12px;">
+                                    <div class="btn" style="background: var(--white); border: var(--border-thick); font-size: 0.7rem; padding: 8px 16px;">
+                                        <i class="ph-bold ph-pencil-simple"></i> Edit Profil
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style="padding: 24px;">
+                                <div style="margin-bottom: 24px;">
+                                    <h3 style="font-weight: 900; font-size: 1.5rem; line-height: 1.1;">Rian Mardiana</h3>
+                                    <p style="font-size: 0.8rem; color: var(--gray-500); font-weight: 700; margin-top: 4px;">ID: PDKT-2024-001 • Cengkareng</p>
+                                </div>
+
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+                                    <div class="wire-card" style="padding: 12px; text-align: center; background: var(--gray-50);">
+                                        <span style="font-size: 1.25rem; font-weight: 900;">12</span>
+                                        <span style="display: block; font-size: 0.6rem; font-weight: 800; color: var(--gray-400);">EVENTS</span>
+                                    </div>
+                                    <div class="wire-card" style="padding: 12px; text-align: center; background: var(--gray-50);">
+                                        <span style="font-size: 1.25rem; font-weight: 900;">5</span>
+                                        <span style="display: block; font-size: 0.6rem; font-weight: 800; color: var(--gray-400);">SESSIONS</span>
+                                    </div>
+                                </div>
+
+                                <div class="data-section">
+                                    <div class="data-section-title"><i class="ph-fill ph-identification-badge"></i> Identitas</div>
+                                    <div class="data-grid">
+                                        <div class="data-item">
+                                            <span class="data-label">Status</span>
+                                            <span class="data-value">Mandiri</span>
+                                        </div>
+                                        <div class="data-item">
+                                            <span class="data-label">Suku</span>
+                                            <span class="data-value">Jawa</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="data-section">
+                                    <div class="data-section-title"><i class="ph-fill ph-gear"></i> Pengaturan</div>
+                                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                                        <div style="padding: 12px; border: var(--border-thick); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 800;">
+                                            <span>Privasi Akun</span>
+                                            <i class="ph ph-caret-right"></i>
+                                        </div>
+                                        <div style="padding: 12px; border: var(--border-thick); border-radius: 12px; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; font-weight: 800; color: #E11D48;">
+                                            <span>Logout</span>
+                                            <i class="ph ph-sign-out"></i>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="phone-nav">
+                            <div class="p-nav-item"><i class="ph ph-magnifying-glass"></i></div>
+                            <div class="p-nav-item"><i class="ph ph-heart"></i></div>
+                            <div class="p-nav-item active"><i class="ph ph-user-circle"></i></div>
+                        </div>
+                    </div>
+                    <div class="frame-label">03. Profile Saya</div>
+                </div>
+
+                <!-- Profile Detail Drawer -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content" style="padding: 0;">
+                            <!-- Mock background content -->
+                            <div style="padding: 24px; opacity: 0.3; filter: blur(2px);">
+                                <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 20px;">Katalog</h3>
+                                <div class="p-grid">
+                                    <div class="p-card">
+                                        <div class="p-placeholder" style="height: 120px;"></div>
+                                    </div>
+                                    <div class="p-card">
+                                        <div class="p-placeholder" style="height: 120px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Bottom Drawer Overlay -->
+                            <div class="drawer-overlay">
+                                <div class="drawer-sheet">
+                                    <div class="drawer-handle"></div>
+                                    <div class="drawer-content" style="padding: 0;">
+                                        <!-- Full width photo carousel header -->
+                                        <div style="width: 100%; height: 260px; background: var(--gray-100); border-bottom: var(--border-thick); position: relative; overflow: hidden;">
+                                            <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;">
+                                                <i class="ph-bold ph-user" style="font-size: 5rem; color: var(--gray-300);"></i>
+                                            </div>
+                                            
+                                            <!-- Carousel Indicators -->
+                                            <div style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 5;">
+                                                <div style="width: 24px; height: 4px; background: var(--white); border-radius: 2px;"></div>
+                                                <div style="width: 6px; height: 4px; background: rgba(255,255,255,0.4); border-radius: 2px;"></div>
+                                                <div style="width: 6px; height: 4px; background: rgba(255,255,255,0.4); border-radius: 2px;"></div>
+                                            </div>
+
+                                            <div style="position: absolute; bottom: 16px; right: 16px; display: flex; gap: 8px; z-index: 5;">
+                                                <span class="p-badge" style="background: var(--black); color: white;">24 THN</span>
+                                                <span class="p-badge" style="background: #FACC15; border-color: var(--black); color: var(--black);">MANDIRI</span>
+                                            </div>
+                                        </div>
+
+                                        <div style="padding: 24px;">
+                                            <div style="margin-bottom: 32px;">
+                                                <h2 style="font-size: 1.75rem; font-weight: 900; line-height: 1.1; margin-bottom: 4px;">Fadhil Arrazi</h2>
+                                                <p style="font-size: 0.85rem; color: var(--gray-500); font-weight: 700;">@fadhil.rz • Cengkareng</p>
+                                            </div>
+
+                                            <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-identification-badge"></i> Identitas Dasar</div>
+                                            <div class="data-grid">
+                                                <div class="data-item">
+                                                    <span class="data-label">Jenis Kelamin</span>
+                                                    <span class="data-value">Laki-laki</span>
+                                                </div>
+                                                <div class="data-item">
+                                                    <span class="data-label">Tanggal Lahir</span>
+                                                    <span class="data-value">12 Jan 2000</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-graduation-cap"></i> Pendidikan & Karir</div>
+                                            <div class="data-grid">
+                                                <div class="data-item">
+                                                    <span class="data-label">Pendidikan Terakhir</span>
+                                                    <span class="data-value">S1 Sastra Mesin</span>
+                                                </div>
+                                                <div class="data-item">
+                                                    <span class="data-label">Pekerjaan</span>
+                                                    <span class="data-value">Software Engineer</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-map-pin"></i> Domisili & Desa</div>
+                                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                                <div class="data-grid">
+                                                    <div class="data-item">
+                                                        <span class="data-label">Asal Desa</span>
+                                                        <span class="data-value">Cengkareng</span>
+                                                    </div>
+                                                    <div class="data-item">
+                                                        <span class="data-label">Kelompok</span>
+                                                        <span class="data-value">Baitul Malik</span>
+                                                    </div>
+                                                </div>
+                                                <div class="data-item">
+                                                    <span class="data-label">Alamat Lengkap</span>
+                                                    <span class="data-value">Jl. Buntu No. 12, RT 05/02, Cengkareng Barat, Jakarta Barat</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-palette"></i> Personalisasi</div>
+                                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                                <div class="data-item">
+                                                    <span class="data-label">Hobi</span>
+                                                    <div class="p-chip-grid" style="margin-top: 4px;">
+                                                        <div class="p-chip active">Futsal</div>
+                                                        <div class="p-chip active">Gaming</div>
+                                                        <div class="p-chip active">Sleeping</div>
+                                                    </div>
+                                                </div>
+                                                <div class="data-grid">
+                                                    <div class="data-item">
+                                                        <span class="data-label">Suku</span>
+                                                        <span class="data-value">Jawa</span>
+                                                    </div>
+                                                    <div class="data-item">
+                                                        <span class="data-label">Instagram</span>
+                                                        <span class="data-value">@fadhil.rz</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="screen-actions">
+                                            <div class="wire-btn" style="background: var(--black); color: white;">Hubungi Peserta <i class="ph ph-chat-text"></i></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">04. Detail: Profile Drawer</div>
+                </div>
+
+                <!-- Catalog: Filter Drawer -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content" style="padding: 0;">
+                            <!-- Mock background content -->
+                            <div style="padding: 24px; opacity: 0.3; filter: blur(2px);">
+                                <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 20px;">Katalog Peserta</h3>
+                                <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+                                    <div style="flex: 1; padding: 12px; background: var(--gray-100); border: var(--border-thick); border-radius: 12px;"></div>
+                                    <div style="width: 48px; background: var(--black); border-radius: 12px;"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Filter Drawer Overlay -->
+                            <div class="drawer-overlay">
+                                <div class="drawer-sheet">
+                                    <div class="drawer-handle"></div>
+                                    <div class="drawer-content">
+                                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px;">
+                                            <h3 style="font-size: 1.25rem; font-weight: 900;">Filter Katalog</h3>
+                                            <span style="font-size: 0.75rem; font-weight: 800; color: #5B54A3;">Reset Semua</span>
+                                        </div>
+
+                                        <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-calendar"></i> Range Umur</div>
+                                            <div style="display: flex; align-items: center; gap: 16px;">
+                                                <div class="p-input" style="border: var(--border-thick); text-align: center;">18</div>
+                                                <div style="width: 20px; height: 2px; background: var(--gray-200);"></div>
+                                                <div class="p-input" style="border: var(--border-thick); text-align: center;">30</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-map-pin"></i> Wilayah & Desa</div>
+                                            <div style="display: flex; flex-direction: column; gap: 12px;">
+                                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Pilih Daerah / Cabang <i class="ph ph-caret-down"></i></div>
+                                                <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Pilih Desa <i class="ph ph-caret-down"></i></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-graduation-cap"></i> Tingkat Pendidikan</div>
+                                            <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Pilih Pendidikan <i class="ph ph-caret-down"></i></div>
+                                        </div>
+
+                                        <div class="data-section">
+                                            <div class="data-section-title"><i class="ph-fill ph-palette"></i> Pilih Hobi</div>
+                                            <div class="p-chip-grid">
+                                                <div class="p-chip active">Futsal</div>
+                                                <div class="p-chip">Design</div>
+                                                <div class="p-chip active">Membaca</div>
+                                                <div class="p-chip">Gaming</div>
+                                                <div class="p-chip">Hiking</div>
+                                            </div>
+                                        </div>
+
+                                        <div class="screen-actions">
+                                            <div class="wire-btn" style="background: var(--black); color: white;">Terapkan Filter <i class="ph ph-check"></i></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="phone-nav">
+                            <div class="p-nav-item active"><i class="ph ph-magnifying-glass"></i></div>
+                            <div class="p-nav-item"><i class="ph ph-heart"></i></div>
+                            <div class="p-nav-item"><i class="ph ph-user-circle"></i></div>
+                        </div>
+                    </div>
+                    <div class="frame-label">01: Detail: Filter Drawer</div>
+                </div>
+
+                <!-- Edit Profile Screen -->
+                <div>
+                    <div class="phone-frame">
+                        <div class="screen-content" style="background: var(--white);">
+                            <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 24px;">
+                                <i class="ph-bold ph-arrow-left" style="font-size: 1.25rem;"></i>
+                                <h3 style="font-size: 1.25rem; font-weight: 900;">Edit Profil</h3>
+                            </div>
+
+                            <!-- Photo Edit Section -->
+                            <div class="data-section">
+                                <div class="data-section-title">Foto Profil (Max 6)</div>
+                                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+                                    <div style="aspect-ratio: 1; background: var(--gray-100); border: var(--border-thick); border-radius: 12px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                                        <i class="ph ph-user" style="font-size: 1.5rem;"></i>
+                                        <div style="position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; background: #E11D48; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white;"><i class="ph ph-x" style="font-size: 0.6rem;"></i></div>
+                                    </div>
+                                    <div style="aspect-ratio: 1; background: var(--gray-50); border: 2px dashed var(--gray-200); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="ph ph-plus" style="color: var(--gray-300);"></i>
+                                    </div>
+                                    <div style="aspect-ratio: 1; background: var(--gray-50); border: 2px dashed var(--gray-200); border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                                        <i class="ph ph-plus" style="color: var(--gray-300);"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Form Fields -->
+                            <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 100px;">
+                                <div class="p-form-group">
+                                    <label class="p-label">Nama Lengkap</label>
+                                    <div class="p-input" style="border: var(--border-thick);">Rian Mardiana</div>
+                                </div>
+                                <div class="p-form-group">
+                                    <label class="p-label">Tanggal Lahir</label>
+                                    <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">12 / 05 / 1998 <i class="ph ph-calendar"></i></div>
+                                </div>
+                                <div class="p-form-group">
+                                    <label class="p-label">Domisili (Desa/Kelompok)</label>
+                                    <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Cengkareng / Baitul Malik <i class="ph ph-caret-down"></i></div>
+                                </div>
+                                <div class="p-form-group">
+                                    <label class="p-label">Pendidikan Terakhir</label>
+                                    <div class="p-input" style="border: var(--border-thick); display: flex; justify-content: space-between;">Sarjana (S1) <i class="ph ph-caret-down"></i></div>
+                                </div>
+                                <div class="p-form-group">
+                                    <label class="p-label">Pekerjaan</label>
+                                    <div class="p-input" style="border: var(--border-thick);">Software Engineer</div>
+                                </div>
+                                <div class="data-section">
+                                    <div class="data-section-title">Hobi</div>
+                                    <div class="p-chip-grid">
+                                        <div class="p-chip active">Futsal</div>
+                                        <div class="p-chip active">Design</div>
+                                        <div class="p-chip">Reading</div>
+                                        <div class="p-chip">Gaming</div>
+                                        <div class="p-chip">Hiking</div>
+                                    </div>
+                                </div>
+                                <div class="p-form-group">
+                                    <label class="p-label">Instagram</label>
+                                    <div class="p-input" style="border: var(--border-thick);">@rian_mrd</div>
+                                </div>
+                            </div>
+
+                            <div class="screen-actions">
+                                <div class="wire-btn" style="background: var(--black); color: white;">Simpan Perubahan <i class="ph ph-check"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="frame-label">05. Edit Profil</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Data Architecture -->
+        <div id="database" class="section">
+            <div class="section-header">
+                <h2>Data Architecture</h2>
+            </div>
+            <p style="margin-bottom: 32px; color: var(--gray-500);">Mapping the UI to the <code>DATABASE_SCHEMA.md</code> entities.</p>
+            
+            <div class="grid-ui">
+                <div class="wire-card">
+                    <span class="p-badge" style="margin-bottom: 12px; background: #5B54A3; color: white;">CORE TABLES</span>
+                    <ul style="list-style: none; font-size: 0.85rem; padding-left: 0;">
+                        <li style="margin-bottom: 12px;"><strong><code>desa</code> / <code>kelompok</code></strong><br><span style="font-size: 0.75rem; color: var(--gray-400);">Organizational hierarchy for all members.</span></li>
+                        <li style="margin-bottom: 12px;"><strong><code>generus</code></strong><br><span style="font-size: 0.75rem; color: var(--gray-400);">The primary profile table (Name, Age, Photos, Hobbies).</span></li>
+                        <li style="margin-bottom: 12px;"><strong><code>kegiatan</code></strong><br><span style="font-size: 0.75rem; color: var(--gray-400);">Event scheduling and attendance tracking.</span></li>
+                    </ul>
+                </div>
+                <div class="wire-card">
+                    <span class="p-badge" style="margin-bottom: 12px; background: var(--accent); color: var(--black);">MANDIRI MODULE</span>
+                    <ul style="list-style: none; font-size: 0.85rem; padding-left: 0;">
+                        <li style="margin-bottom: 12px;"><strong><code>mandiri_pemilihan</code></strong><br><span style="font-size: 0.75rem; color: var(--gray-400);">Matching logic and session recording.</span></li>
+                        <li style="margin-bottom: 12px;"><strong><code>mandiri_rooms</code></strong><br><span style="font-size: 0.75rem; color: var(--gray-400);">Real-time allocation for 1-on-1 sessions.</span></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Desktop Admin Dashboard -->
+        <div id="admin" class="desktop-canvas">
+            <div class="section-header">
+                <h2>Desktop Admin Interface</h2>
+            </div>
+            <p style="margin-bottom: 40px; color: var(--gray-500);">A high-fidelity back-office dashboard for platform administrators.</p>
+
+            <div class="desktop-frame">
+                <!-- Sidebar -->
+                <div class="admin-sidebar">
+                    <div class="sidebar-brand">PDKT 2.0</div>
+                    <div class="sidebar-nav">
+                        <div class="nav-item active"><i class="ph-bold ph-chart-line"></i> Dashboard</div>
+                        <div class="nav-item"><i class="ph-bold ph-users"></i> Peserta Generus</div>
+                        <div class="nav-item"><i class="ph-bold ph-calendar"></i> Jadwal Kegiatan</div>
+                        <div class="nav-item"><i class="ph-bold ph-heart"></i> Sesi Mandiri</div>
+                        <div class="nav-item"><i class="ph-bold ph-gear"></i> App Settings</div>
+                    </div>
+                    
+                    <div style="margin-top: auto;">
+                        <div class="nav-item" style="color: #F87171;"><i class="ph-bold ph-sign-out"></i> Logout</div>
+                    </div>
+                </div>
+
+                <!-- Main Content -->
+                <div class="admin-main">
+                    <div class="admin-header">
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <i class="ph-bold ph-list" style="font-size: 1.25rem;"></i>
+                            <span style="font-weight: 800; font-size: 0.9rem;">Management Dashboard</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 20px;">
+                            <div style="padding: 8px 16px; background: var(--gray-100); border: var(--border-thick); border-radius: 8px; font-size: 0.8rem; font-weight: 700;">
+                                <i class="ph ph-magnifying-glass"></i> Search...
+                            </div>
+                            <div style="width: 40px; height: 40px; background: var(--accent); border: var(--border-thick); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900;">AD</div>
+                        </div>
+                    </div>
+
+                    <div class="admin-content">
+                        <!-- Stats Grid -->
+                        <div class="stat-grid">
+                            <div class="stat-card">
+                                <span style="font-size: 0.65rem; font-weight: 900; color: var(--gray-400); text-transform: uppercase;">Total Peserta</span>
+                                <div style="font-size: 1.75rem; font-weight: 900; margin-top: 4px;">1,284</div>
+                                <div style="font-size: 0.7rem; color: #10B981; font-weight: 700; margin-top: 4px;">↑ 12% Month</div>
+                            </div>
+                            <div class="stat-card">
+                                <span style="font-size: 0.65rem; font-weight: 900; color: var(--gray-400); text-transform: uppercase;">Active Rooms</span>
+                                <div style="font-size: 1.75rem; font-weight: 900; margin-top: 4px;">42</div>
+                                <div style="font-size: 0.7rem; color: #E11D48; font-weight: 700; margin-top: 4px;">LIVE NOW</div>
+                            </div>
+                            <div class="stat-card">
+                                <span style="font-size: 0.65rem; font-weight: 900; color: var(--gray-400); text-transform: uppercase;">Verification Pending</span>
+                                <div style="font-size: 1.75rem; font-weight: 900; margin-top: 4px;">18</div>
+                                <div style="font-size: 0.7rem; color: #F59E0B; font-weight: 700; margin-top: 4px;">Requires Attention</div>
+                            </div>
+                            <div class="stat-card">
+                                <span style="font-size: 0.65rem; font-weight: 900; color: var(--gray-400); text-transform: uppercase;">Events Monthly</span>
+                                <div style="font-size: 1.75rem; font-weight: 900; margin-top: 4px;">24</div>
+                                <div style="font-size: 0.7rem; color: var(--gray-400); font-weight: 700; margin-top: 4px;">Avg 6 / Week</div>
+                            </div>
+                        </div>
+
+                        <!-- Data Table Section -->
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                            <h3 style="font-weight: 900;">Manajemen Peserta Generus</h3>
+                            <div class="btn" style="background: var(--black); color: white; font-size: 0.8rem; padding: 8px 16px;">+ Add New Member</div>
+                        </div>
+
+                        <div class="admin-table-container">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Peserta</th>
+                                        <th>Desa / Kelompok</th>
+                                        <th>Pendidikan</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 32px; height: 32px; background: var(--gray-100); border: 2px solid var(--black); border-radius: 8px;"></div>
+                                                <div>
+                                                    <div style="font-weight: 800;">Ahmad Fauzi</div>
+                                                    <div style="font-size: 0.7rem; color: var(--gray-400);">24 Thn • Laki-laki</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>Cengkareng / Baitul Malik</td>
+                                        <td>Sarjana (S1)</td>
+                                        <td><span class="p-badge" style="background: #D1FAE5; color: #065F46; border: none;">TERVERIFIKASI</span></td>
+                                        <td>
+                                            <div style="display: flex; gap: 8px;">
+                                                <div class="btn" style="padding: 4px 8px; font-size: 0.7rem; background: var(--gray-100);">Edit</div>
+                                                <div class="btn" style="padding: 4px 8px; font-size: 0.7rem; background: #FEE2E2; color: #991B1B; border-color: #991B1B;">Ban</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 32px; height: 32px; background: var(--gray-100); border: 2px solid var(--black); border-radius: 8px;"></div>
+                                                <div>
+                                                    <div style="font-weight: 800;">Siti Aminah</div>
+                                                    <div style="font-size: 0.7rem; color: var(--gray-400);">22 Thn • Perempuan</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>Kapuk / Al-Hidayah</td>
+                                        <td>Diploma (D3)</td>
+                                        <td><span class="p-badge" style="background: #FEF3C7; color: #92400E; border: none;">WAITING</span></td>
+                                        <td>
+                                            <div style="display: flex; gap: 8px;">
+                                                <div class="btn" style="padding: 4px 8px; font-size: 0.7rem; background: var(--black); color: white;">Verify</div>
+                                                <div class="btn" style="padding: 4px 8px; font-size: 0.7rem; background: var(--gray-100);">Edit</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                <div style="width: 32px; height: 32px; background: var(--gray-100); border: 2px solid var(--black); border-radius: 8px;"></div>
+                                                <div>
+                                                    <div style="font-weight: 800;">Rizwan Hakim</div>
+                                                    <div style="font-size: 0.7rem; color: var(--gray-400);">25 Thn • Laki-laki</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>Kalideres / Baitul Ittihad</td>
+                                        <td>Sarjana (S1)</td>
+                                        <td><span class="p-badge" style="background: #D1FAE5; color: #065F46; border: none;">TERVERIFIKASI</span></td>
+                                        <td>
+                                            <div style="display: flex; gap: 8px;">
+                                                <div class="btn" style="padding: 4px 8px; font-size: 0.7rem; background: var(--gray-100);">Edit</div>
+                                                <div class="btn" style="padding: 4px 8px; font-size: 0.7rem; background: #FEE2E2; color: #991B1B; border-color: #991B1B;">Ban</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>
