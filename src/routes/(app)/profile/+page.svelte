@@ -5,6 +5,7 @@
 	import { supabase } from "$lib/supabase";
 	import { calculateAge } from "$lib/utils";
 	import { onMount } from "svelte";
+	import { toast } from "$lib/toast";
 
 	let profileData = $state<any>(null);
 	let loading = $state(true);
@@ -118,12 +119,8 @@
 					onclick={() => goto('/profile/barcode')}
 					class="w-16 h-16 shrink-0 bg-white border-2 border-black rounded-xl flex flex-col items-center justify-center shadow-[4px_4px_0px_#A086D9] active:shadow-none active:translate-y-1 transition-all group"
 				>
-					<img 
-						src="https://api.qrserver.com/v1/create-qr-code/?size=100x100&data={profileData.nomor_unik || profileData.nomor_peserta || 'PDKT-ID'}" 
-						alt="QR" 
-						class="w-8 h-8 opacity-40 group-hover:opacity-100 transition-opacity"
-					/>
-					<span class="text-[0.45rem] font-black uppercase mt-1">ID PASS</span>
+					<i class="ph-bold ph-scan text-2xl text-black opacity-60 group-hover:opacity-100 transition-opacity"></i>
+					<span class="text-[0.45rem] font-black uppercase mt-1">ABSEN</span>
 				</button>
 			</div>
 
@@ -268,7 +265,7 @@
 						class="btn w-full justify-center !bg-white !text-black border-2 border-black shadow-[4px_4px_0px_#1E293B] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all uppercase font-black text-[0.8rem]"
 						onclick={() => goto('/profile/barcode')}
 					>
-						Lihat ID Peserta <i class="ph-bold ph-qr-code ml-2"></i>
+						Scan Kehadiran (Absen) <i class="ph-bold ph-scan ml-2 text-xl"></i>
 					</button>
 					<button 
 						class="btn w-full justify-center !bg-rose-500 !text-white border-2 border-black shadow-[4px_4px_0px_#1E293B] active:shadow-none active:translate-x-1 active:translate-y-1 transition-all uppercase font-black text-[0.8rem]"

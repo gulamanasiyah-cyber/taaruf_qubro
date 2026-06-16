@@ -413,10 +413,10 @@
 				</div>
 				<h3 class="text-xl font-black uppercase tracking-tight mb-2">Absensi Diperlukan</h3>
 				<p class="text-[0.7rem] font-bold text-gray-500 uppercase tracking-widest leading-relaxed mb-8">
-					Profil Anda dan peserta lainnya akan muncul di sini setelah Anda melakukan absensi di meja registrasi.
+					Profil Anda dan peserta lainnya akan muncul di sini setelah Anda melakukan absensi dengan men-scan barcode.
 				</p>
 				<PButton variant="primary" onclick={() => goto('/profile/barcode')}>
-					LIHAT PDKT PASS <i class="ph-bold ph-qr-code ml-2"></i>
+					SCAN ABSENSI SEKARANG <i class="ph-bold ph-scan ml-2 text-xl"></i>
 				</PButton>
 			</div>
 		{:else if filteredParticipants.length === 0}

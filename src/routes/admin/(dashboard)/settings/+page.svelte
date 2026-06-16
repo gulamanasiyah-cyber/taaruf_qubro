@@ -2,8 +2,7 @@
 	import { supabase } from "$lib/supabase";
 	import { onMount } from "svelte";
 	import { toast } from "$lib/toast";
-	import PButton from "$lib/components/P-Button.svelte";
-    import { fade, fly } from "svelte/transition";
+	import { fade, fly } from "svelte/transition";
 
 	let settings = $state<any>({
 		registration_enabled: true,
@@ -19,12 +18,10 @@
 	let loading = $state(true);
 	let isSaving = $state(false);
 
-    // Form states
-    let newDaerahNama = $state("");
-    let isAddingDaerah = $state(false);
-    let newDesaNama = $state<Record<number, string>>({});
-	
-	// Edit states
+	let newDaerahNama = $state("");
+	let isAddingDaerah = $state(false);
+	let newDesaNama = $state<Record<number, string>>({});
+
 	let editingDaerahId = $state<number | null>(null);
 	let editingDaerahNama = $state("");
 
@@ -48,21 +45,13 @@
 
 	async function updateSettings() {
 		isSaving = true;
-
-		// Sanitize payload: Exclude 'id' and 'updated_at' to prevent conflicts
 		const { id, updated_at, ...payload } = settings;
-
-		const { error } = await supabase
-			.from("system_settings")
-			.update(payload)
-			.eq("id", "main");
+		const { error } = await supabase.from("system_settings").update(payload).eq("id", "main");
 
 		if (error) {
-			console.error("Save Settings Error:", error);
 			toast.error("Gagal memperbarui pengaturan: " + (error.details || error.message));
 		} else {
 			toast.success("Pengaturan berhasil disimpan!");
-			// Refresh local state to confirm what's in DB
 			await loadData();
 		}
 		isSaving = false;
@@ -70,11 +59,7 @@
 
 	async function addDaerah() {
 		if (!newDaerahNama.trim()) return;
-		const { data, error } = await supabase
-			.from("daerah")
-			.insert([{ nama: newDaerahNama.trim() }])
-			.select();
-
+		const { data, error } = await supabase.from("daerah").insert([{ nama: newDaerahNama.trim() }]).select();
 		if (error) {
 			toast.error("Gagal menambah daerah: " + error.message);
 		} else {
@@ -87,12 +72,7 @@
 
 	async function updateDaerah(id: number) {
 		if (!editingDaerahNama.trim()) return;
-		
-		const { error } = await supabase
-			.from("daerah")
-			.update({ nama: editingDaerahNama.trim() })
-			.eq("id", id);
-		
+		const { error } = await supabase.from("daerah").update({ nama: editingDaerahNama.trim() }).eq("id", id);
 		if (error) {
 			toast.error("Gagal memperbarui nama daerah: " + error.message);
 		} else {
@@ -108,21 +88,13 @@
 	}
 
 	async function deleteDaerah(id: number) {
-		console.log("DEBUG: deleteDaerah dipanggil untuk ID:", id);
 		if (!confirm("Hapus daerah ini? Semua desa di dalamnya juga akan terhapus.")) return;
-		const { data, error } = await supabase
-			.from("daerah")
-			.delete()
-			.eq("id", id)
-			.select();
-
+		const { data, error } = await supabase.from("daerah").delete().eq("id", id).select();
 		if (error) {
-			console.error("Delete Daerah Error:", error);
 			const detail = error.details || error.message || "";
 			const hint = error.hint ? ` (${error.hint})` : "";
 			toast.error("Gagal menghapus daerah: " + detail + hint);
 		} else {
-			console.log("Deleted daerah:", data);
 			daerahs = daerahs.filter(d => d.id !== id);
 			desas = desas.filter(v => v.daerah_id !== id);
 			toast.success("Daerah berhasil dihapus.");
@@ -132,12 +104,7 @@
 	async function addDesa(daerahId: number) {
 		const nama = newDesaNama[daerahId];
 		if (!nama?.trim()) return;
-
-		const { data, error } = await supabase
-			.from("desa")
-			.insert([{ nama: nama.trim(), daerah_id: daerahId }])
-			.select();
-
+		const { data, error } = await supabase.from("desa").insert([{ nama: nama.trim(), daerah_id: daerahId }]).select();
 		if (error) {
 			toast.error("Gagal menambah desa: " + error.message);
 		} else {
@@ -148,206 +115,207 @@
 	}
 
 	async function deleteDesa(id: number) {
-		console.log("DEBUG: deleteDesa dipanggil untuk ID:", id);
 		if (!confirm("Hapus desa ini?")) return;
-		const { data, error } = await supabase
-			.from("desa")
-			.delete()
-			.eq("id", id)
-			.select();
-
+		const { data, error } = await supabase.from("desa").delete().eq("id", id).select();
 		if (error) {
-			console.error("Delete Desa Error:", error);
 			const detail = error.details || error.message || "";
 			const hint = error.hint ? ` (${error.hint})` : "";
 			toast.error("Gagal menghapus desa: " + detail + hint);
 		} else {
-			console.log("Deleted desa:", data);
 			desas = desas.filter(v => v.id !== id);
 			toast.success("Desa berhasil dihapus.");
 		}
 	}
 
-    function formatDateTime(iso: string | null) {
-        if (!iso) return "";
-        return iso.slice(0, 16); // Format to YYYY-MM-DDTHH:mm for datetime-local
-    }
+	function formatDateTime(iso: string | null) {
+		if (!iso) return "";
+		return iso.slice(0, 16);
+	}
+
+	const featureConfig = [
+		{ key: 'registration', label: 'Registrasi Peserta', icon: 'ph-user-plus', bg: '#f5f3ff', desc: 'Buka/tutup pendaftaran peserta baru.' },
+		{ key: 'login', label: 'Akses Login', icon: 'ph-sign-in', bg: '#eff6ff', desc: 'Kontrol apakah peserta bisa login ke aplikasi.' },
+		{ key: 'rr', label: 'Romantic Room', icon: 'ph-heart', bg: '#fff1f2', desc: 'Aktifkan atau nonaktifkan fitur romantic room.' },
+	];
 </script>
 
-<div class="space-y-12 pb-24">
-	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-4 md:px-0">
-		<div class="text-center lg:text-left">
-			<h1 class="text-3xl md:text-4xl font-black uppercase tracking-tighter text-black">Pengaturan <span class="text-dusty-grape">Sistem</span></h1>
-			<p class="text-[0.75rem] md:text-[0.8rem] font-bold text-gray-400 uppercase tracking-widest mt-2 px-1">Konfigurasi Akses & Manajemen Wilayah</p>
+<div class="space-y-8 pb-24">
+	<!-- Header -->
+	<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+		<div>
+			<h2 class="text-2xl font-black tracking-tight text-black uppercase">Pengaturan Sistem</h2>
+			<p class="text-[0.7rem] font-bold text-gray-500 uppercase tracking-wider mt-0.5">Konfigurasi Akses &amp; Manajemen Wilayah</p>
 		</div>
-		<PButton variant="primary" onclick={updateSettings} disabled={isSaving} fullWidth={true} class="lg:w-auto">
+		<button
+			onclick={updateSettings}
+			disabled={isSaving}
+			class="flex items-center gap-2 px-5 py-2.5 bg-primary text-white border-2 border-black rounded-xl text-sm font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 disabled:opacity-50 cursor-pointer disabled:cursor-not-allowed"
+		>
 			{#if isSaving}
-				MENYIMPAN... <i class="ph-bold ph-circle-notch animate-spin text-xl ml-2"></i>
+				<i class="ph-bold ph-circle-notch animate-spin text-base"></i> Menyimpan...
 			{:else}
-				SIMPAN SEMUA PERUBAHAN <i class="ph-bold ph-floppy-disk text-xl ml-2"></i>
+				<i class="ph-bold ph-floppy-disk text-base"></i> Simpan Perubahan
 			{/if}
-		</PButton>
+		</button>
 	</header>
 
-	<div class="grid grid-cols-1 lg:grid-cols-3 gap-8 px-4 md:px-0">
-		<!-- System Controls -->
-		{#each [
-			{ key: 'registration', label: 'Registrasi Peserta', icon: 'ph-user-plus', color: 'bg-soft-periwinkle' },
-			{ key: 'login', label: 'Akses Login', icon: 'ph-sign-in', color: 'bg-dusty-grape' },
-			{ key: 'rr', label: 'Romantic Room', icon: 'ph-heart', color: 'bg-primary' }
-		] as feature}
-			<div class="p-card-mobile md:p-card bg-white flex flex-col gap-6 group hover:-translate-y-1 transition-transform">
-				<div class="flex items-center justify-between">
-					<div class="flex items-center gap-4">
-						<div class="w-10 h-10 md:w-12 md:h-12 {feature.color} text-white rounded-xl flex items-center justify-center border-2 border-black shadow-[3px_3px_0px_#000]">
-							<i class="ph-bold {feature.icon} text-xl md:text-2xl"></i>
+	<!-- Feature Toggles -->
+	<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+		{#each featureConfig as feature}
+			<div
+				class="p-5 bg-white border-4 border-black rounded-2xl shadow-[4px_4px_0px_#1E293B]"
+			>
+				<div class="flex items-start justify-between mb-4">
+					<div class="flex items-center gap-3">
+						<div
+							class="w-10 h-10 border-2 border-black rounded-xl flex items-center justify-center font-black"
+							style="background: {feature.bg}; color: #1E293B;"
+						>
+							<i class="ph-bold {feature.icon} text-lg"></i>
 						</div>
-						<h3 class="font-black uppercase text-xs md:text-sm tracking-tight">{feature.label}</h3>
+						<div>
+							<h3 class="text-sm font-black text-black uppercase tracking-tight">{feature.label}</h3>
+							<p class="text-[0.6rem] text-gray-500 font-bold uppercase mt-0.5">{feature.desc}</p>
+						</div>
 					</div>
-					<label class="relative inline-flex items-center cursor-pointer">
+
+					<!-- Modern toggle -->
+					<label class="relative inline-flex items-center cursor-pointer flex-shrink-0 ml-2">
 						<input type="checkbox" bind:checked={settings[`${feature.key}_enabled`]} class="sr-only peer">
-						<div class="w-12 h-7 md:w-14 md:h-8 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-black after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-2 after:border-black after:rounded-full after:h-5 after:w-5 md:after:h-6 md:after:w-6 after:transition-all peer-checked:bg-green-400 border-2 border-black"></div>
+						<div
+							class="w-11 h-6 bg-white border-2 border-black rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-black after:rounded-full after:h-4 after:w-4 after:transition-all transition-colors"
+							class:toggle-on={settings[`${feature.key}_enabled`]}
+						></div>
 					</label>
 				</div>
 
-				<div class="space-y-3 pt-6 border-t-2 border-black border-dashed">
-					<label class="text-[0.6rem] md:text-[0.65rem] font-black uppercase text-gray-400 tracking-widest flex items-center gap-2">
-                        <i class="ph-bold ph-calendar"></i> Jadwal Buka Otomatis
-                    </label>
+				<div class="pt-4 border-t-2 border-black space-y-1.5">
+					<label class="p-label flex items-center gap-1.5">
+						<i class="ph-bold ph-calendar text-gray-500"></i> Jadwal Buka Otomatis
+					</label>
 					<input
 						type="datetime-local"
-						class="p-input !h-12 !text-[0.75rem] md:!text-[0.8rem] !bg-gray-50 focus:!bg-white"
+						class="p-input"
 						value={formatDateTime(settings[`${feature.key}_open_at`])}
-                        oninput={(e) => settings[`${feature.key}_open_at`] = e.currentTarget.value ? new Date(e.currentTarget.value).toISOString() : null}
+						oninput={(e) => settings[`${feature.key}_open_at`] = e.currentTarget.value ? new Date(e.currentTarget.value).toISOString() : null}
 					>
-					<p class="text-[0.55rem] md:text-[0.6rem] font-bold text-gray-400 italic">Kosongkan jika ingin dibuka secara manual.</p>
+					<p class="text-[0.55rem] font-bold text-gray-400 uppercase tracking-wide">Kosongkan jika ingin dibuka secara manual.</p>
 				</div>
 			</div>
 		{/each}
 	</div>
 
-	<hr class="border-4 border-black"/>
+	<!-- Divider -->
+	<div class="flex items-center gap-4">
+		<div class="flex-1 h-1 bg-black"></div>
+		<span class="text-[0.7rem] font-black uppercase tracking-widest text-black">Manajemen Wilayah</span>
+		<div class="flex-1 h-1 bg-black"></div>
+	</div>
 
 	<!-- Regional Management -->
-	<section class="space-y-8 px-4 md:px-0">
-		<div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-			<div class="text-center md:text-left">
-				<h2 class="text-xl md:text-2xl font-black uppercase tracking-tight">Daftar Wilayah (Daerah & Desa)</h2>
-				<p class="text-[0.6rem] md:text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">Hierarki pembagian wilayah generus</p>
+	<section class="space-y-5">
+		<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+			<div>
+				<h3 class="text-base font-black text-black uppercase tracking-tight">Daftar Wilayah (Daerah &amp; Desa)</h3>
+				<p class="text-[0.65rem] font-bold text-gray-500 uppercase tracking-wider mt-0.5">Hierarki pembagian wilayah generus</p>
 			</div>
-
 			{#if !isAddingDaerah}
 				<button
 					onclick={() => isAddingDaerah = true}
-					class="w-full md:w-auto px-6 py-3 bg-black text-white rounded-xl border-4 border-black font-black uppercase text-[0.7rem] tracking-widest hover:bg-gray-800 transition-all flex items-center justify-center gap-2"
+					class="btn border-2 border-black shadow-[2px_2px_0px_#000] hover:bg-gray-100 text-xs font-black uppercase py-2 px-4"
 				>
-					<i class="ph-bold ph-plus"></i> Tambah Daerah
+					<i class="ph-bold ph-plus text-sm"></i> Tambah Daerah
 				</button>
 			{:else}
-				<div class="flex flex-col sm:flex-row gap-2 w-full md:w-auto" in:fly={{ x: 20 }}>
+				<div class="flex items-center gap-2" in:fly={{ x: 20, duration: 200 }}>
 					<input
 						type="text"
 						bind:value={newDaerahNama}
 						placeholder="Nama Daerah..."
-						class="p-input !h-12 w-full md:w-64 !text-xs !rounded-xl"
+						class="p-input !w-56 font-bold"
 					>
-					<div class="flex gap-2">
-						<button onclick={addDaerah} class="flex-1 md:px-4 py-2 md:py-0 bg-green-400 border-4 border-black rounded-xl font-black text-xs uppercase shadow-[3px_3px_0px_#000] active:shadow-none active:translate-y-0.5">Simpan</button>
-						<button onclick={() => isAddingDaerah = false} class="flex-1 md:px-4 py-2 md:py-0 bg-white border-4 border-black rounded-xl font-black text-xs uppercase">Batal</button>
-					</div>
+					<button onclick={addDaerah} class="btn !bg-emerald-500 !text-white border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black uppercase py-2 px-4">Simpan</button>
+					<button onclick={() => isAddingDaerah = false} class="btn border-2 border-black shadow-[2px_2px_0px_#000] text-xs font-black uppercase py-2 px-4">Batal</button>
 				</div>
 			{/if}
 		</div>
 
 		{#if loading}
-			<div class="grid grid-cols-1 md:grid-cols-2 gap-8 animate-pulse">
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-pulse">
 				{#each Array(4) as _}
-					<div class="h-48 bg-gray-100 rounded-3xl border-4 border-black"></div>
+					<div class="h-48 bg-gray-150 border-4 border-black rounded-2xl shadow-[4px_4px_0px_#000]"></div>
 				{/each}
 			</div>
 		{:else}
-			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 				{#each daerahs as daerah}
-					<div class="p-card bg-white border-4 border-black relative group overflow-hidden">
-						<div class="flex items-center justify-between mb-8">
+					<div class="bg-white p-5 border-4 border-black rounded-2xl shadow-[4px_4px_0px_#1E293B] hover:-translate-x-0.5 hover:-translate-y-0.5 transition-all">
+						<div class="flex items-center justify-between mb-5">
 							{#if editingDaerahId === daerah.id}
-								<div class="flex items-center gap-2 flex-1 mr-4">
-									<input 
-										type="text" 
+								<div class="flex items-center gap-2 flex-1 mr-2">
+									<input
+										type="text"
 										bind:value={editingDaerahNama}
-										class="flex-1 h-10 px-3 bg-white border-2 border-black rounded-lg font-black text-xs uppercase outline-none focus:ring-2 focus:ring-dusty-grape"
+										class="p-input !py-1 flex-1 !text-xs font-bold"
 										onkeydown={(e) => e.key === 'Enter' && updateDaerah(daerah.id)}
 									>
-									<button 
-										onclick={() => updateDaerah(daerah.id)}
-										class="p-2 bg-green-400 border-2 border-black rounded-lg hover:bg-green-500 transition-colors"
-										title="Simpan"
-									>
-										<i class="ph-bold ph-check text-white"></i>
+									<button onclick={() => updateDaerah(daerah.id)} class="w-8 h-8 bg-emerald-500 hover:bg-emerald-600 rounded-lg flex items-center justify-center text-white border-2 border-black transition-colors cursor-pointer">
+										<i class="ph-bold ph-check text-sm"></i>
 									</button>
-									<button 
-										onclick={() => editingDaerahId = null}
-										class="p-2 bg-white border-2 border-black rounded-lg hover:bg-gray-100 transition-colors"
-										title="Batal"
-									>
-										<i class="ph-bold ph-x text-black"></i>
+									<button onclick={() => editingDaerahId = null} class="w-8 h-8 bg-white hover:bg-gray-150 rounded-lg flex items-center justify-center text-black border-2 border-black transition-colors cursor-pointer">
+										<i class="ph-bold ph-x text-sm"></i>
 									</button>
 								</div>
 							{:else}
-								<h3 class="text-lg font-black uppercase tracking-tight flex items-center gap-2">
-									<i class="ph-fill ph-map-pin text-dusty-grape text-xl"></i> {daerah.nama}
-									<button 
-										onclick={() => startEditing(daerah)}
-										class="text-gray-300 hover:text-black transition-colors ml-1"
-										title="Ubah Nama"
-									>
-										<i class="ph-bold ph-pencil-simple text-sm"></i>
+								<h4 class="text-sm font-black text-black uppercase tracking-tight flex items-center gap-2">
+									<i class="ph-fill ph-map-pin text-primary text-base"></i>
+									{daerah.nama}
+									<button onclick={() => startEditing(daerah)} class="text-gray-400 hover:text-black transition-colors ml-0.5 cursor-pointer">
+										<i class="ph-bold ph-pencil-simple text-xs"></i>
 									</button>
-								</h3>
+								</h4>
 								<button
 									onclick={(e) => { e.stopPropagation(); deleteDaerah(daerah.id); }}
-									class="relative z-10 text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all p-2 rounded-lg"
-									title="Hapus Daerah"
+									class="w-8 h-8 hover:bg-red-100 border-2 border-transparent hover:border-black rounded-lg flex items-center justify-center text-black transition-all cursor-pointer"
 									type="button"
 								>
-									<i class="ph-bold ph-trash text-xl"></i>
+									<i class="ph-bold ph-trash text-sm"></i>
 								</button>
 							{/if}
 						</div>
 
-						<div class="space-y-4">
+						<div class="space-y-3">
 							<div class="flex flex-wrap gap-2">
 								{#each desas.filter(v => v.daerah_id === daerah.id) as desa}
-									<div class="p-chip !bg-gray-50 !text-black !border-black min-h-[40px] flex items-center justify-between px-4 group/chip hover:bg-red-50 transition-colors">
-										<span>{desa.nama}</span>
+									<div class="flex items-center gap-1.5 px-2.5 py-1 bg-white border-2 border-black rounded-full shadow-[1px_1px_0px_#000] group/chip hover:bg-red-50 transition-colors">
+										<span class="text-[0.65rem] font-black text-black uppercase">{desa.nama}</span>
 										<button
 											onclick={(e) => { e.stopPropagation(); deleteDesa(desa.id); }}
-											class="relative z-10 ml-3 text-gray-400 hover:text-red-500 hover:bg-red-100 transition-all p-1.5 rounded-md"
-											title="Hapus Desa"
+											class="text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
 											type="button"
 										>
-											<i class="ph ph-x-circle text-lg"></i>
+											<i class="ph ph-x text-xs"></i>
 										</button>
 									</div>
 								{/each}
-                                {#if desas.filter(v => v.daerah_id === daerah.id).length === 0}
-                                    <p class="text-[0.65rem] font-bold text-gray-300 uppercase tracking-widest italic pt-2">Belum ada desa terdaftar</p>
-                                {/if}
+								{#if desas.filter(v => v.daerah_id === daerah.id).length === 0}
+									<p class="text-[0.6rem] font-black text-gray-450 uppercase tracking-widest italic py-1">Belum ada desa</p>
+								{/if}
 							</div>
 
-							<div class="flex items-center gap-2 mt-6 pt-6 border-t-2 border-black border-dotted">
+							<div class="flex items-center gap-2 pt-3 border-t-2 border-black">
 								<input
 									type="text"
 									bind:value={newDesaNama[daerah.id]}
-									placeholder="Tambah Desa..."
-									class="flex-1 h-10 px-4 bg-gray-50 border-2 border-black rounded-lg font-black text-xs uppercase outline-none focus:bg-white"
-                                    onkeydown={(e) => e.key === 'Enter' && addDesa(daerah.id)}
+									placeholder="Tambah desa..."
+									class="p-input !py-1 !text-xs font-bold"
+									onkeydown={(e) => e.key === 'Enter' && addDesa(daerah.id)}
 								>
 								<button
 									onclick={() => addDesa(daerah.id)}
-									class="w-10 h-10 bg-black text-white rounded-lg flex items-center justify-center hover:bg-dusty-grape transition-colors"
+									class="w-9 h-9 bg-primary text-white border-2 border-black rounded-xl flex items-center justify-center hover:bg-accent hover:text-black shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 transition-all cursor-pointer"
 								>
-									<i class="ph ph-plus font-bold"></i>
+									<i class="ph ph-plus text-sm"></i>
 								</button>
 							</div>
 						</div>
@@ -359,64 +327,7 @@
 </div>
 
 <style>
-    .p-card {
-        padding: 2rem;
-        border-radius: 1.5rem;
-        border: 4px solid black;
-        box-shadow: 8px 8px 0px #000;
-        transition: all 0.2s;
-    }
-	.p-card-mobile {
-		padding: 1.25rem;
-		border-radius: 1.25rem;
-		border: 4px solid black;
-		box-shadow: 6px 6px 0px #000;
+	.toggle-on {
+		background-color: #22c55e;
 	}
-    .p-card:hover {
-        box-shadow: 12px 12px 0px #000;
-        transform: translateY(-2px);
-    }
-    .p-input {
-        background: white;
-        border: 3px solid black;
-        border-radius: 0.75rem;
-        padding: 0 1rem;
-        font-weight: 800;
-        text-transform: uppercase;
-        transition: all 0.2s;
-        box-shadow: 3px 3px 0px #000;
-    }
-    .p-input:focus {
-        box-shadow: 5px 5px 0px #000;
-        transform: translate(-1px, -1px);
-    }
-    .p-chip {
-        padding: 0.25rem 0.75rem;
-        border-radius: 0.75rem;
-        border: 2px solid black;
-        font-size: 0.65rem;
-        font-weight: 900;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-    }
-    .no-scrollbar::-webkit-scrollbar {
-		display: none;
-	}
-	.no-scrollbar {
-		-ms-overflow-style: none;
-		scrollbar-width: none;
-	}
-    input[type="datetime-local"] {
-        cursor: pointer;
-    }
-    .grainy-bg {
-        background-color: #ffffff;
-        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-        background-size: 200px;
-        opacity: 0.05;
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        z-index: 0;
-    }
 </style>

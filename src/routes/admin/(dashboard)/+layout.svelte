@@ -4,20 +4,57 @@
 	import { useAuth } from '$lib/auth.svelte';
 	import { goto } from '$app/navigation';
 	import PToast from '$lib/components/P-Toast.svelte';
+	import { toast } from '$lib/toast';
 
 	let { children } = $props();
 	let isSidebarOpen = $state(false);
 	const auth = useAuth();
 
-	const navItems = [
-		{ name: 'Dashboard', path: '/admin', icon: 'ph-bold ph-chart-pie' },
-		{ name: 'Katalog Peserta', path: '/admin/catalog', icon: 'ph-bold ph-users-three' },
-		{ name: 'Romantic Room', path: '/admin/romantic-room', icon: 'ph-bold ph-heart' },
-		{ name: 'Antrian Room', path: '/admin/romantic-room/queue', icon: 'ph-bold ph-users-list' },
-		{ name: 'Laporan Kecocokan', path: '/admin/romantic-room/matches', icon: 'ph-bold ph-bookmarks' },
-		{ name: 'Absensi', path: '/admin/absensi', icon: 'ph-bold ph-calendar-check' },
-		{ name: 'Kelola Admin', path: '/admin/admins', icon: 'ph-bold ph-user-gear' },
-		{ name: 'Pengaturan Sistem', path: '/admin/settings', icon: 'ph-bold ph-gear' },
+	$effect(() => {
+		if (auth.isInitialized && auth.isProfileLoaded) {
+			if (!auth.isAuthenticated) {
+				goto('/admin/login');
+				return;
+			}
+
+			if (!auth.profile) {
+				toast.error("Akses Ditolak: Anda tidak memiliki akses administrator!");
+				auth.logout().then(() => {
+					goto('/admin/login');
+				});
+			}
+		}
+	});
+
+	const navGroups = [
+		{
+			label: 'Overview',
+			items: [
+				{ name: 'Dashboard', path: '/admin', icon: 'ph-house-simple' },
+			]
+		},
+		{
+			label: 'Peserta',
+			items: [
+				{ name: 'Katalog Peserta', path: '/admin/catalog', icon: 'ph-users-three' },
+				{ name: 'Absensi', path: '/admin/absensi', icon: 'ph-calendar-check' },
+			]
+		},
+		{
+			label: 'Romantic Room',
+			items: [
+				{ name: 'Monitoring Room', path: '/admin/romantic-room', icon: 'ph-heart' },
+				{ name: 'Antrian Room', path: '/admin/romantic-room/queue', icon: 'ph-users-list' },
+				{ name: 'Laporan Kecocokan', path: '/admin/romantic-room/matches', icon: 'ph-bookmarks' },
+			]
+		},
+		{
+			label: 'System',
+			items: [
+				{ name: 'Kelola Admin', path: '/admin/admins', icon: 'ph-user-gear' },
+				{ name: 'Pengaturan', path: '/admin/settings', icon: 'ph-gear-six' },
+			]
+		}
 	];
 
 	function isActive(path: string) {
@@ -32,65 +69,94 @@
 
 <PToast />
 
-<div class="admin-shell min-h-screen bg-gray-50 flex">
+<div class="admin-shell min-h-screen flex bg-ghost-white">
 	<!-- Desktop Sidebar -->
-	<aside class="hidden lg:flex flex-col w-72 bg-white border-r-4 border-black fixed h-screen overflow-y-auto z-20">
-		<div class="p-8 border-b-4 border-black bg-dusty-grape text-white overflow-hidden">
-			<h1 class="text-2xl font-black uppercase tracking-tighter leading-none mb-6">PDKT 2.0<br/><span class="text-xs text-soft-periwinkle tracking-widest uppercase opacity-80">Admin Dashboard</span></h1>
-			
-			{#if auth.profile}
-				<div class="flex items-center gap-4 pt-2">
-					<div class="w-10 h-10 rounded-lg bg-white border-2 border-black flex items-center justify-center text-dusty-grape font-black shadow-[3px_3px_0px_#1E293B]">
-						{auth.profile.name[0]}
-					</div>
-					<div class="overflow-hidden">
-						<p class="text-[0.65rem] font-black uppercase tracking-widest truncate">{auth.profile.name}</p>
-						<p class="text-[0.6rem] font-bold text-soft-periwinkle uppercase tracking-tighter">{auth.profile.role}</p>
-					</div>
+	<aside class="hidden lg:flex flex-col w-60 fixed h-screen z-20 overflow-hidden sidebar-brutal">
+		<!-- Logo -->
+		<div class="px-6 pt-7 pb-4">
+			<div class="flex items-center gap-2.5">
+				<div class="w-8 h-8 rounded-xl bg-primary border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+					<i class="ph-bold ph-heart text-white text-sm"></i>
 				</div>
-			{:else if auth.user}
-				<div class="flex items-center gap-4 pt-2">
-					<div class="w-10 h-10 rounded-lg bg-gray-200 border-2 border-black flex items-center justify-center text-gray-500 font-black animate-pulse">?</div>
-					<div>
-						<p class="text-[0.6rem] font-bold text-gray-400 uppercase tracking-widest">Loading Profile...</p>
-					</div>
+				<div>
+					<h1 class="text-[0.95rem] font-black text-black tracking-tight leading-none">PDKT<span class="text-primary">.</span></h1>
+					<p class="text-[0.55rem] text-gray-500 tracking-widest uppercase font-black mt-0.5">Admin Console</p>
 				</div>
-			{/if}
+			</div>
 		</div>
 
-		<nav class="flex-1 p-6 space-y-3">
-			{#each navItems as item}
-				<a
-					href={item.path}
-					class="flex items-center gap-4 px-5 py-4 border-2 border-transparent font-black uppercase text-[0.8rem] transition-all
-					{isActive(item.path)
-						? 'bg-soft-periwinkle text-white border-black shadow-[4px_4px_0px_#1E293B] -translate-x-1 -translate-y-1'
-						: 'text-gray-500 hover:bg-gray-100'}"
-				>
-					<i class="{item.icon} text-xl"></i>
-					{item.name}
-				</a>
+		<!-- Nav Groups -->
+		<nav class="flex-1 px-3 py-2 space-y-5 overflow-y-auto no-scrollbar">
+			{#each navGroups as group}
+				<div>
+					<p class="px-3 mb-1.5 text-[0.55rem] font-black tracking-[0.12em] uppercase text-gray-400">{group.label}</p>
+					<div class="space-y-1">
+						{#each group.items as item}
+							<a
+								href={item.path}
+								class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-[0.8rem] font-black transition-all relative group
+								{isActive(item.path) ? 'nav-link-active' : 'nav-link-default'}"
+							>
+								<i class="ph-bold {item.icon} text-base flex-shrink-0 {isActive(item.path) ? 'text-white' : 'text-black'}"></i>
+								<span class="{isActive(item.path) ? 'text-white' : 'text-black'}">{item.name}</span>
+							</a>
+						{/each}
+					</div>
+				</div>
 			{/each}
 		</nav>
 
-		<div class="p-6 border-t-4 border-black mt-auto">
-			<button 
-				onclick={handleLogout}
-				class="btn w-full justify-center !bg-[#F87171] !text-white border-2 border-black shadow-[3px_3px_0px_#1E293B] active:shadow-none active:translate-x-0.5 active:translate-y-0.5 transition-all"
-			>
-				<i class="ph-bold ph-sign-out mr-2"></i> KELUAR
-			</button>
+		<!-- Bottom: User profile + logout -->
+		<div class="p-3 border-t-2 border-black">
+			{#if auth.profile || auth.user}
+				{@const name = auth.profile?.name || auth.user?.email?.split('@')[0] || "Admin"}
+				{@const role = auth.profile?.role || "Admin"}
+				<div class="flex items-center gap-3 px-3 py-2.5 rounded-xl border-2 border-black bg-white shadow-[2px_2px_0px_#000] transition-all group">
+					<div class="w-8 h-8 rounded-lg bg-soft-periwinkle border-2 border-black flex items-center justify-center text-white font-black text-xs flex-shrink-0">
+						{name[0].toUpperCase()}
+					</div>
+					<div class="flex-1 min-w-0">
+						<p class="text-[0.72rem] font-black text-black truncate leading-snug uppercase">{name}</p>
+						<p class="text-[0.58rem] text-gray-500 uppercase font-bold mt-0.5">{role}</p>
+					</div>
+					<button
+						onclick={handleLogout}
+						class="w-7 h-7 rounded-lg border-2 border-black bg-white hover:bg-red-50 flex items-center justify-center text-black transition-all cursor-pointer flex-shrink-0"
+						title="Logout"
+					>
+						<i class="ph-bold ph-sign-out text-sm"></i>
+					</button>
+				</div>
+			{:else}
+				<div class="px-3 py-3">
+					<div class="w-full h-10 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0px_#000] animate-pulse"></div>
+				</div>
+			{/if}
+
+			<!-- System status -->
+			<div class="mt-2 px-3 py-2 border-2 border-black bg-emerald-100 rounded-xl flex items-center gap-2">
+				<span class="relative flex h-2 w-2">
+					<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+					<span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+				</span>
+				<span class="text-[0.6rem] font-black text-emerald-800 uppercase tracking-wider">System Online</span>
+			</div>
 		</div>
 	</aside>
 
 	<!-- Mobile Header -->
-	<header class="lg:hidden fixed top-0 w-full h-16 bg-white border-b-2 border-black z-30 flex items-center justify-between px-6">
-		<h1 class="text-lg font-black uppercase tracking-tight">PDKT <span class="text-primary italic">Admin</span></h1>
+	<header class="lg:hidden fixed top-0 w-full h-14 z-30 flex items-center justify-between px-5 bg-white border-b-4 border-black">
+		<div class="flex items-center gap-2">
+			<div class="w-7 h-7 rounded-lg bg-primary border-2 border-black flex items-center justify-center shadow-[1px_1px_0px_#000]">
+				<i class="ph-bold ph-heart text-white text-xs"></i>
+			</div>
+			<h1 class="text-sm font-black text-black tracking-tight">PDKT<span class="text-primary">.</span></h1>
+		</div>
 		<button
-			class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-gray-50 active:bg-gray-100"
+			class="w-8 h-8 rounded-lg border-2 border-black bg-white flex items-center justify-center text-black hover:bg-gray-100 transition-all cursor-pointer"
 			onclick={() => isSidebarOpen = !isSidebarOpen}
 		>
-			<i class="ph-bold {isSidebarOpen ? 'ph-x' : 'ph-list'} text-xl"></i>
+			<i class="ph-bold {isSidebarOpen ? 'ph-x' : 'ph-list'} text-lg"></i>
 		</button>
 	</header>
 
@@ -100,44 +166,79 @@
 			class="lg:hidden fixed inset-0 bg-black/50 z-40 backdrop-blur-sm"
 			onclick={() => isSidebarOpen = false}
 		></div>
-		<aside class="lg:hidden fixed left-0 top-0 w-64 h-full bg-white border-r-2 border-black z-50 flex flex-col pt-20">
-			<nav class="p-6 space-y-3 flex-1 overflow-y-auto">
-				{#each navItems as item}
-					<a
-						href={item.path}
-						class="flex items-center gap-4 px-5 py-4 border-2 border-black font-black uppercase text-[0.75rem] transition-all
-						{isActive(item.path)
-							? 'bg-soft-periwinkle text-white shadow-[3px_3px_0px_#1E293B]'
-							: 'bg-white text-gray-500'}"
-						onclick={() => isSidebarOpen = false}
-					>
-						<i class="{item.icon} text-lg"></i>
-						{item.name}
-					</a>
+		<aside class="lg:hidden fixed left-0 top-0 w-60 h-full z-50 flex flex-col pt-14 border-r-4 border-black bg-white">
+			<nav class="flex-1 px-3 py-4 space-y-5 overflow-y-auto no-scrollbar">
+				{#each navGroups as group}
+					<div>
+						<p class="px-3 mb-1.5 text-[0.55rem] font-black tracking-[0.12em] uppercase text-gray-400">{group.label}</p>
+						<div class="space-y-1">
+							{#each group.items as item}
+								<a
+									href={item.path}
+									class="nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-[0.8rem] font-black transition-all relative group
+									{isActive(item.path) ? 'nav-link-active' : 'nav-link-default'}"
+									onclick={() => isSidebarOpen = false}
+								>
+									<i class="ph-bold {item.icon} text-base flex-shrink-0 {isActive(item.path) ? 'text-white' : 'text-black'}"></i>
+									<span class="{isActive(item.path) ? 'text-white' : 'text-black'}">{item.name}</span>
+								</a>
+							{/each}
+						</div>
+					</div>
 				{/each}
 			</nav>
-			<div class="p-6 border-t-2 border-black">
-				<button 
+			<div class="p-3 border-t-2 border-black bg-white">
+				<button
 					onclick={handleLogout}
-					class="btn w-full justify-center !bg-[#F87171] !text-white border-2 border-black shadow-none active:translate-y-0.5 transition-all"
+					class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-black text-xs bg-red-100 hover:bg-red-200 text-red-650 border-2 border-black shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 transition-all cursor-pointer"
 				>
-					<i class="ph-bold ph-sign-out mr-2"></i> LOGOUT
+					<i class="ph-bold ph-sign-out text-base"></i> Logout
 				</button>
 			</div>
 		</aside>
 	{/if}
 
 	<!-- Main Content Area -->
-	<main class="flex-1 lg:ml-72 pt-16 lg:pt-0 min-w-0">
-		<div class="p-4 lg:p-10 max-w-full lg:max-w-7xl mx-auto">
+	<main class="flex-1 lg:ml-60 pt-14 lg:pt-0 min-w-0 bg-ghost-white">
+		<div class="p-5 lg:p-8 max-w-full lg:max-w-7xl mx-auto">
 			{@render children()}
 		</div>
 	</main>
 </div>
 
 <style>
+	.sidebar-brutal {
+		background: var(--color-white);
+		border-right: 4px solid var(--color-black);
+	}
+
+	.nav-link-active {
+		background: var(--color-primary);
+		color: white !important;
+		border: 2px solid var(--color-black);
+		box-shadow: 2px 2px 0px var(--color-black);
+	}
+
+	.nav-link-default {
+		border: 2px solid transparent;
+		color: var(--color-black);
+	}
+
+	.nav-link-default:hover {
+		background: var(--color-gray-100);
+		border: 2px solid var(--color-black);
+		box-shadow: 2px 2px 0px var(--color-black);
+	}
+
+	.no-scrollbar::-webkit-scrollbar {
+		display: none;
+	}
+	.no-scrollbar {
+		-ms-overflow-style: none;
+		scrollbar-width: none;
+	}
+
 	:global(body) {
-		background-color: #F8FAFC; /* Gray-50 as base for Admin area */
+		background-color: var(--color-white);
 	}
 </style>
-

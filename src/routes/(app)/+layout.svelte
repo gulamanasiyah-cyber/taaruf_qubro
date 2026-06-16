@@ -2,8 +2,25 @@
 	import { onMount } from "svelte";
 	import { supabase } from "$lib/supabase";
 	import { rrStore } from "$lib/features/matching/rr_store.svelte";
+	import { goto } from "$app/navigation";
 
 	let { children } = $props();
+
+	async function checkParticipantAccess(userId: string) {
+		const { data } = await supabase
+			.from("generus")
+			.select("id")
+			.eq("user_id", userId)
+			.single();
+			
+		if (!data) {
+			alert("Akses Ditolak: Akun Anda adalah Administrator, tidak bisa mengakses halaman Peserta.");
+			await supabase.auth.signOut();
+			goto("/login");
+			return false;
+		}
+		return true;
+	}
 
 	onMount(() => {
 		// Global debug access
@@ -12,19 +29,24 @@
 		}
 
 		// 1. Init untuk sesi yang sudah ada (page refresh / direct URL)
-		supabase.auth.getSession().then(({ data: { session } }) => {
+		supabase.auth.getSession().then(async ({ data: { session } }) => {
 			if (session?.user?.id) {
-				rrStore.initialize(session.user.id);
+				const isParticipant = await checkParticipantAccess(session.user.id);
+				if (isParticipant) {
+					rrStore.initialize(session.user.id);
+				}
 			}
-			// Tidak perlu stopLoading — store default loading=false sekarang
 		});
 
 		// 2. Pantau perubahan auth (login baru, logout, token refresh)
 		const {
 			data: { subscription },
-		} = supabase.auth.onAuthStateChange((event, session) => {
+		} = supabase.auth.onAuthStateChange(async (event, session) => {
 			if (event === "SIGNED_IN" && session?.user?.id) {
-				rrStore.initialize(session.user.id);
+				const isParticipant = await checkParticipantAccess(session.user.id);
+				if (isParticipant) {
+					rrStore.initialize(session.user.id);
+				}
 			}
 			if (event === "SIGNED_OUT") {
 				rrStore.reset();

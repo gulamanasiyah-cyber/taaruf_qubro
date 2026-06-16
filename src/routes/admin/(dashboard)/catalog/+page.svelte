@@ -511,55 +511,55 @@
 	}
 </script>
 
-<div class="space-y-8">
-	<header class="mb-10 space-y-6">
-		<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-4 md:px-6">
-			<div class="text-center lg:text-left">
-				<h1 class="text-2xl md:text-3xl font-black uppercase tracking-tighter leading-none mb-2">
-					Database <span class="text-dusty-mauve">Generus</span>
+<div class="space-y-6">
+	<header class="space-y-4">
+		<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-2 md:px-0">
+			<div>
+				<h1 class="text-2xl font-black tracking-tight text-black leading-tight uppercase">
+					Database Generus
 				</h1>
-				<p class="text-[0.6rem] md:text-[0.65rem] font-bold text-gray-400 uppercase tracking-[0.2em]">
+				<p class="text-xs text-gray-500 font-bold tracking-wider uppercase mt-1">
 					Manajemen & Katalog Peserta PDKT 2.0
 				</p>
 			</div>
 
-			<div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:max-w-2xl px-4 md:px-0">
+			<div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:max-w-xl">
 				<div
-					class="p-input flex-1 flex items-center gap-3 py-3 px-5 !bg-white !rounded-xl border-4 border-black shadow-[4px_4px_0px_#000] w-full"
+					class="p-input flex-1 flex items-center gap-2.5 py-2 px-3.5 shadow-[2px_2px_0px_#1E293B] w-full"
 				>
-					<i class="ph-bold ph-magnifying-glass text-gray-400 text-lg md:text-xl"></i>
+					<i class="ph-bold ph-magnifying-glass text-black text-lg"></i>
 					<input
 						type="text"
 						placeholder="Cari nama atau No. Peserta..."
-						class="bg-transparent border-none outline-none font-black text-[0.7rem] md:text-xs w-full placeholder:text-gray-300 uppercase"
+						class="bg-transparent border-none outline-none font-bold text-xs w-full placeholder:text-gray-400 text-black uppercase"
 						bind:value={searchQuery}
 					/>
 				</div>
-				<div class="flex gap-3 w-full sm:w-auto">
+				<div class="flex gap-2 w-full sm:w-auto">
 					<button
-						class="flex-1 sm:h-14 sm:px-6 py-3 btn !bg-primary !text-white flex items-center justify-center border-4 border-black rounded-xl transition-all active:translate-y-1 hover:brightness-110 shadow-[4px_4px_0px_#000] active:shadow-none font-black text-[0.7rem] uppercase tracking-widest"
+						class="flex-1 px-4 py-2 bg-primary text-white border-2 border-black rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-1.5 h-9 cursor-pointer"
 						onclick={() => (isCreateModalOpen = true)}
 					>
-						<i class="ph-bold ph-plus-circle mr-2 text-xl"></i> Tambah
+						<i class="ph-bold ph-plus-circle text-lg"></i> Tambah
 					</button>
 					<button
-						class="w-14 h-14 shrink-0 btn !bg-white !text-black p-0 flex items-center justify-center border-4 border-black rounded-xl transition-all active:translate-y-1 hover:bg-gray-50 shadow-[4px_4px_0px_#000] active:shadow-none"
+						class="w-9 h-9 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-55 text-black transition-all cursor-pointer shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5"
 						onclick={() => (isFilterOpen = true)}
 					>
-						<i class="ph-bold ph-sliders-horizontal text-2xl"></i>
+						<i class="ph-bold ph-sliders-horizontal text-lg"></i>
 					</button>
 				</div>
 			</div>
 		</div>
 
-		<!-- Quick Filter Tabs - Now Below the search bar -->
-		<div class="px-4 md:px-6">
-			<div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 border-b-4 border-black/5 -mx-4 px-4 md:mx-0 md:px-0">
+		<!-- Quick Filter Tabs -->
+		<div class="px-2 md:px-0">
+			<div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 border-b-2 border-black -mx-4 px-4 md:mx-0 md:px-0">
 				{#each tabs as tab}
 					<button
-						class="p-chip whitespace-nowrap !rounded-xl !py-2 !px-4 md:!px-5 text-[0.65rem] md:text-[0.75rem] flex-shrink-0 {activeTab === tab
-							? 'active bg-black text-white'
-							: 'bg-white text-black border-2 border-black hover:bg-gray-50'}"
+						class="whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider transition-all flex-shrink-0 {activeTab === tab
+							? 'bg-primary text-white border-2 border-black shadow-[2px_2px_0px_#000]'
+							: 'bg-white text-black hover:bg-gray-50 border-2 border-black shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5'}"
 						onclick={() => (activeTab = tab)}
 					>
 						{tab}
@@ -570,30 +570,30 @@
 	</header>
 
 	<!-- Grid Content -->
-	<div class="px-6 flex-1 mb-20 overflow-y-auto">
+	<div class="px-2 md:px-0 flex-1 mb-20 overflow-y-auto">
 		{#if loading}
 			<div
-				class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-8"
+				class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-8"
 			>
 				{#each Array(8) as _}
 					<div
-						class="h-64 bg-gray-100 border-4 border-black rounded-2xl animate-pulse"
+						class="h-64 bg-gray-150 border-4 border-black rounded-2xl animate-pulse"
 					></div>
 				{/each}
 			</div>
 		{:else if filteredParticipants.length === 0}
 			<div
-				class="flex flex-col items-center justify-center py-20 bg-white border-4 border-black border-dashed rounded-3xl"
+				class="flex flex-col items-center justify-center py-20 bg-white border-4 border-black rounded-2xl shadow-[6px_6px_0px_#000]"
 			>
-				<i class="ph-bold ph-users-three text-6xl text-gray-200 mb-4"
+				<i class="ph-bold ph-users-three text-5xl text-black mb-4"
 				></i>
-				<p class="text-xl font-black uppercase text-gray-400">
+				<p class="text-sm font-black uppercase tracking-wide text-black">
 					Tidak ada peserta ditemukan
 				</p>
 			</div>
 		{:else}
 			<div
-				class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-8"
+				class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-8"
 			>
 				{#each filteredParticipants as p}
 					<PParticipantCard
@@ -618,7 +618,7 @@
 			<div class="flex justify-between items-center mb-6">
 				<label class="p-label !mb-0 font-black text-[0.7rem] uppercase tracking-[0.2em] text-gray-400">Filter Jangkauan Umur</label>
 				<span
-					class="text-[0.75rem] font-black bg-primary text-white px-4 py-1.5 rounded-xl border-4 border-black shadow-[4px_4px_0px_#000]"
+					class="text-[0.72rem] font-bold bg-slate-900 text-white px-3.5 py-1.5 rounded-xl"
 				>
 					{minAge} - {maxAge} TAHUN
 				</span>
@@ -1346,22 +1346,22 @@
 					</div>
 
 					<!-- Visibility Section -->
-					<div class="p-form-group">
-						<label class="p-label text-black flex items-center gap-2 mb-3 font-black uppercase text-xs">
-							<i class="ph-fill ph-eye{selectedParticipant.is_hidden ? '-slash text-red-500' : ' text-green-500'} text-xl"></i> Status Visibilitas
+					<div class="space-y-2.5">
+						<label class="block text-xs font-black uppercase text-black flex items-center gap-2">
+							<i class="ph-fill ph-eye{selectedParticipant.is_hidden ? '-slash text-red-500' : ' text-emerald-500'} text-lg"></i> Status Visibilitas
 						</label>
-						<div class="p-input bg-soft-periwinkle/10 border-2 border-black rounded-xl p-6 flex items-center justify-between shadow-[4px_4px_0px_#000]">
-							<div class="flex-1">
-								<p class="text-[0.7rem] font-black uppercase tracking-tight {selectedParticipant.is_hidden ? 'text-red-500' : 'text-green-600'}">
+						<div class="bg-white border-2 border-black rounded-xl p-5 flex items-center justify-between shadow-[2px_2px_0px_#000]">
+							<div class="flex-1 pr-3">
+								<p class="text-[0.65rem] font-black uppercase tracking-wider {selectedParticipant.is_hidden ? 'text-red-500' : 'text-emerald-600'}">
 									{selectedParticipant.is_hidden ? 'PESERTA DISEMBUNYIKAN' : 'PESERTA AKTIF & PUBLIK'}
 								</p>
-								<p class="text-[0.6rem] font-bold text-gray-500 uppercase mt-1">
+								<p class="text-[0.55rem] font-bold text-gray-400 uppercase tracking-wider mt-1 leading-normal">
 									{selectedParticipant.is_hidden ? 'Tidak akan muncul di katalog publik' : 'Dapat dilihat oleh semua pengguna'}
 								</p>
 							</div>
 							<button 
 								onclick={toggleVisibility}
-								class="px-6 py-2 border-4 border-black rounded-xl font-black text-[0.65rem] uppercase transition-all active:translate-y-1 shadow-[4px_4px_0px_#000] active:shadow-none {selectedParticipant.is_hidden ? 'bg-green-400 text-black hover:bg-green-500' : 'bg-red-400 text-black hover:bg-red-500'}"
+								class="btn px-4 py-1.5 border-2 border-black rounded-lg text-xs font-black uppercase transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 bg-white cursor-pointer"
 							>
 								{selectedParticipant.is_hidden ? 'Tampilkan' : 'Sembunyikan'}
 							</button>
@@ -1369,12 +1369,12 @@
 					</div>
 
 					<!-- Admin Actions -->
-					<div class="flex gap-3 pt-6">
-						<button class="flex-1 h-14 bg-white border-4 border-black rounded-2xl text-[0.7rem] font-black uppercase hover:bg-gray-100 active:translate-y-1 transition-all" onclick={() => toast.info('Fitur Edit sedang disiapkan')}>
-							<i class="ph-bold ph-pencil-simple mr-2"></i> Edit Member
+					<div class="flex gap-2.5 pt-4">
+						<button class="flex-1 py-2.5 bg-white border-2 border-black text-black hover:bg-gray-50 active:scale-[0.98] rounded-xl text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-1.5 cursor-pointer" onclick={() => toast.info('Fitur Edit sedang disiapkan')}>
+							<i class="ph-bold ph-pencil-simple text-sm"></i> Edit Member
 						</button>
-						<button class="w-14 h-14 bg-red-50 border-4 border-red-500 text-red-500 rounded-2xl flex items-center justify-center hover:bg-red-100 active:translate-y-1 transition-all" onclick={() => toast.error('Fitur Hapus sedang disiapkan')}>
-							<i class="ph-bold ph-trash-simple text-xl"></i>
+						<button class="w-10 h-10 bg-red-100 hover:bg-red-200 active:scale-[0.98] text-black rounded-xl border-2 border-black flex items-center justify-center transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 cursor-pointer" onclick={() => toast.error('Fitur Hapus sedang disiapkan')}>
+							<i class="ph-bold ph-trash-simple text-lg"></i>
 						</button>
 					</div>
 				</div>
@@ -1404,25 +1404,24 @@
 	.range-track {
 		position: absolute;
 		width: 100%;
-		height: 8px;
+		height: 4px;
 		background-color: #e2e8f0;
-		border: 2px solid black;
-		border-radius: 4px;
+		border: none;
+		border-radius: 9999px;
 	}
 
 	.range-progress {
 		position: absolute;
-		height: 8px;
-		background-color: var(--color-primary);
-		border-top: 2px solid black;
-		border-bottom: 2px solid black;
+		height: 4px;
+		background-color: #4f46e5;
+		border: none;
 		z-index: 1;
 	}
 
 	.range-input {
 		position: absolute;
 		width: 100%;
-		height: 8px;
+		height: 4px;
 		background: none;
 		pointer-events: none;
 		appearance: none;
@@ -1431,12 +1430,12 @@
 	}
 
 	.range-input::-webkit-slider-thumb {
-		height: 24px;
-		width: 24px;
-		border-radius: 8px;
+		height: 18px;
+		width: 18px;
+		border-radius: 9999px;
 		background: white;
-		border: 2px solid black;
-		box-shadow: 3px 3px 0px #000;
+		border: 2px solid #4f46e5;
+		box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
 		cursor: pointer;
 		pointer-events: auto;
 		appearance: none;
@@ -1444,12 +1443,12 @@
 	}
 
 	.range-input::-moz-range-thumb {
-		height: 24px;
-		width: 24px;
-		border-radius: 8px;
+		height: 18px;
+		width: 18px;
+		border-radius: 9999px;
 		background: white;
-		border: 2px solid black;
-		box-shadow: 3px 3px 0px #000;
+		border: 2px solid #4f46e5;
+		box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
 		cursor: pointer;
 		pointer-events: auto;
 	}

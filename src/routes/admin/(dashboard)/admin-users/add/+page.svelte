@@ -5,192 +5,159 @@
 	let email = $state('');
 	let password = $state('');
 	let securityCode = $state('');
-	let role = $state('super_admin'); // super_admin, absensi, rr
+	let role = $state('super_admin');
 
 	function handleAddAdmin() {
 		console.log('Adding new admin:', { name, email, role });
-		// TODO: Integrate with backend API
-		// Reset form
 		name = '';
 		email = '';
 		password = '';
 		securityCode = '';
 		role = 'super_admin';
-		// Show success message
 		alert('Admin user added successfully!');
-		// Redirect back to list
 		goto('/admin/admin-users');
 	}
 </script>
 
-<div class="space-y-8">
-	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-6 max-w-xl pb-20">
+	<!-- Header -->
+	<header class="flex items-center gap-4">
+		<button
+			onclick={() => goto('/admin/admin-users')}
+			class="w-9 h-9 bg-white border-2 border-black rounded-xl flex items-center justify-center text-black hover:bg-gray-100 transition-all cursor-pointer shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5"
+		>
+			<i class="ph-bold ph-arrow-left text-sm"></i>
+		</button>
 		<div>
-			<h2 class="text-3xl font-black uppercase tracking-tight">Tambah Admin Baru</h2>
-			<p class="text-[0.75rem] font-bold text-gray-500 uppercase tracking-widest mt-1">Create a new administrator account</p>
-		</div>
-		<div class="flex gap-3">
-			<button
-				class="btn !bg-white hover:!bg-gray-50 border-2"
-				onclick={() => goto('/admin/admin-users')}
-			>
-				<i class="ph-bold ph-arrow-left mr-2"></i> Back to Admin List
-			</button>
-			<button
-				class="btn !bg-primary !text-white !border-black shadow-[4px_4px_0px_#1E293B]"
-				onclick={() => goto('/admin/admin-users')}
-			>
-				<i class="ph-bold ph-users mr-2"></i> View All Admins
-			</button>
+			<h1 class="text-2xl font-black tracking-tight text-black leading-tight uppercase">Tambah Admin Baru</h1>
+			<p class="text-xs text-gray-500 font-bold tracking-wider uppercase mt-1">Create a new administrator account</p>
 		</div>
 	</header>
 
 	<!-- Form Card -->
-	<div class="bg-white border-4 border-black p-8 shadow-[8px_8px_0px_#1E293B] max-w-2xl">
-		<div class="mb-10 text-left">
-			<div class="w-14 h-14 bg-soft-periwinkle border-2 border-black rounded-xl flex items-center justify-center mb-6 shadow-[4px_4px_0px_#1E293B]">
-				<i class="ph-bold ph-user-plus text-white text-3xl"></i>
+	<div class="bg-white rounded-2xl border-4 border-black p-6 shadow-[6px_6px_0px_#1E293B]">
+		<!-- Icon header -->
+		<div class="flex items-center gap-4 mb-6 pb-6 border-b-2 border-black">
+			<div class="w-12 h-12 rounded-xl bg-indigo-100 border-2 border-black flex items-center justify-center shadow-[2px_2px_0px_#000]">
+				<i class="ph-bold ph-user-plus text-black text-xl"></i>
 			</div>
-			<h3 class="text-2xl font-black uppercase tracking-tighter leading-none mb-3">Create New Admin Account</h3>
-			<p class="text-[0.7rem] font-bold text-gray-500 uppercase tracking-widest">Fill the form below to register a new administrator</p>
+			<div>
+				<h3 class="text-xs font-black text-black uppercase">Create New Admin Account</h3>
+				<p class="text-[0.65rem] font-bold text-gray-500 uppercase tracking-wider mt-0.5">Fill in the form to register a new administrator</p>
+			</div>
 		</div>
 
-		<div class="space-y-6">
-			<div class="p-form-group">
-				<label class="p-label" for="name">Full Name</label>
-				<input
-					type="text"
-					id="name"
-					class="p-input !bg-gray-50 focus:!bg-white"
-					placeholder="Administrator Name"
-					bind:value={name}
-				/>
+		<div class="space-y-5">
+			<!-- Full Name -->
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider" for="name">Full Name</label>
+				<div class="flex items-center px-3.5 py-2.5 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
+					<input
+						type="text"
+						id="name"
+						class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 uppercase"
+						placeholder="Administrator Name"
+						bind:value={name}
+					/>
+				</div>
 			</div>
 
-			<div class="p-form-group">
-				<label class="p-label" for="email">Work Email</label>
-				<input
-					type="email"
-					id="email"
-					class="p-input !bg-gray-50 focus:!bg-white"
-					placeholder="name@pdkt.id"
-					bind:value={email}
-				/>
+			<!-- Email -->
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider" for="email">Work Email</label>
+				<div class="flex items-center px-3.5 py-2.5 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
+					<input
+						type="email"
+						id="email"
+						class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 animate-none"
+						placeholder="name@pdkt.id"
+						bind:value={email}
+					/>
+				</div>
 			</div>
 
-			<div class="p-form-group">
-				<label class="p-label" for="password">Temporary Password</label>
-				<div class="relative">
+			<!-- Password -->
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider" for="password">Temporary Password</label>
+				<div class="flex items-center px-3.5 py-2.5 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 					<input
 						type="password"
 						id="password"
-						class="p-input !bg-gray-100 placeholder:text-gray-400"
+						class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 pr-10 animate-none"
 						placeholder="••••••••"
 						bind:value={password}
 					/>
-					<i class="ph-bold ph-key absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+					<i class="ph-bold ph-key absolute right-3.5 top-1/2 -translate-y-1/2 text-black text-sm pointer-events-none"></i>
 				</div>
-				<p class="text-[0.6rem] font-bold text-gray-400 mt-2 italic uppercase">Will be sent to the email</p>
+				<p class="text-[0.6rem] font-bold text-gray-400 uppercase tracking-wider">Will be sent to the email</p>
 			</div>
 
-			<div class="p-form-group">
-				<label class="p-label" for="securityCode">Master Security Code</label>
-				<div class="relative">
+			<!-- Security Code -->
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider" for="securityCode">Master Security Code</label>
+				<div class="flex items-center px-3.5 py-2.5 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 					<input
 						type="password"
 						id="securityCode"
-						class="p-input !bg-gray-100 placeholder:text-gray-400"
+						class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 pr-10 animate-none"
 						placeholder="••••••••"
 						bind:value={securityCode}
 					/>
-					<i class="ph-bold ph-shield absolute right-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+					<i class="ph-bold ph-shield absolute right-3.5 top-1/2 -translate-y-1/2 text-black text-sm pointer-events-none"></i>
 				</div>
-				<p class="text-[0.6rem] font-bold text-gray-400 mt-2 italic uppercase">Required for high-level clearance</p>
+				<p class="text-[0.6rem] font-bold text-gray-400 uppercase tracking-wider">Required for high-level clearance</p>
 			</div>
 
-			<div class="p-form-group">
-				<label class="p-label" for="role">Role Level</label>
-				<div class="relative">
+			<!-- Role -->
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider" for="role">Role Level</label>
+				<div class="flex items-center px-3.5 py-2.5 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 					<select
 						id="role"
-						class="p-input appearance-none cursor-pointer pr-10 bg-white"
+						class="w-full bg-transparent border-none outline-none text-sm font-bold text-black cursor-pointer pr-10 appearance-none"
 						bind:value={role}
 					>
-						<option value="super_admin">Super Admin</option>
-						<option value="absensi">Absensi</option>
-						<option value="rr">Romantic Room (RR)</option>
+						<option value="super_admin" class="font-bold text-black">Super Admin</option>
+						<option value="absensi" class="font-bold text-black">Absensi</option>
+						<option value="rr" class="font-bold text-black">Romantic Room (RR)</option>
 					</select>
-					<i class="ph ph-caret-down font-bold text-black absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+					<i class="ph ph-caret-down absolute right-3.5 top-1/2 -translate-y-1/2 text-black text-sm pointer-events-none"></i>
 				</div>
 			</div>
 
-			<div class="pt-8 space-y-4">
+			<!-- Submit -->
+			<div class="pt-2">
 				<button
-					class="wire-btn w-full !bg-plum !border-black !text-white shadow-[6px_6px_0px_#1E293B] active:translate-y-1 active:translate-x-1 active:shadow-none transition-all uppercase font-black tracking-widest"
+					class="w-full bg-primary text-white border-2 border-black rounded-xl py-3 text-center font-black text-xs uppercase tracking-wider transition-all shadow-[4px_4px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-2 cursor-pointer"
 					onclick={handleAddAdmin}
 				>
-					CREATE ADMIN ACCOUNT <i class="ph-bold ph-paper-plane-tilt ml-2"></i>
+					<i class="ph-bold ph-paper-plane-tilt text-base"></i> Create Admin Account
 				</button>
-				<p class="text-center text-[0.7rem] font-bold text-gray-500 uppercase tracking-widest">
+				<p class="text-center text-[0.65rem] font-bold text-gray-400 uppercase tracking-wider mt-3">
 					The new admin will receive an email with login instructions.
 				</p>
 			</div>
 		</div>
 	</div>
 
-	<!-- Info Panel -->
-	<div class="bg-gray-50 border-2 border-black p-6 max-w-2xl">
-		<h4 class="text-lg font-black uppercase tracking-tight mb-4">Guidelines</h4>
-		<ul class="text-sm space-y-2">
-			<li class="flex items-start gap-3">
-				<i class="ph ph-info text-primary mt-0.5"></i>
-				<span class="font-bold">Master Security Code</span> is required only for creating super‑admin accounts.
+	<!-- Guidelines -->
+	<div class="bg-white border-2 border-black border-dashed p-5 rounded-2xl shadow-[4px_4px_0px_#000]">
+		<h4 class="text-xs font-black text-black uppercase tracking-wider mb-3 flex items-center gap-2">
+			<i class="ph-bold ph-info text-black text-sm"></i> Guidelines
+		</h4>
+		<ul class="space-y-2">
+			<li class="flex items-start gap-2.5 text-xs text-gray-500 font-bold uppercase tracking-wider">
+				<i class="ph ph-info text-black mt-0.5 text-sm shrink-0"></i>
+				<span><strong>Master Security Code</strong> is required only for creating super‑admin accounts.</span>
 			</li>
-			<li class="flex items-start gap-3">
-				<i class="ph ph-warning-circle text-amber-500 mt-0.5"></i>
-				<span class="font-bold">Temporary passwords</span> must be changed on first login.
+			<li class="flex items-start gap-2.5 text-xs text-gray-500 font-bold uppercase tracking-wider">
+				<i class="ph ph-warning-circle text-black mt-0.5 text-sm shrink-0"></i>
+				<span><strong>Temporary passwords</strong> must be changed on first login.</span>
 			</li>
-			<li class="flex items-start gap-3">
-				<i class="ph ph-shield-check text-green-600 mt-0.5"></i>
-				<span class="font-bold">Role permissions</span> define what actions the admin can perform.
+			<li class="flex items-start gap-2.5 text-xs text-gray-500 font-bold uppercase tracking-wider">
+				<i class="ph ph-shield-check text-black mt-0.5 text-sm shrink-0"></i>
+				<span><strong>Role permissions</strong> define what actions the admin can perform.</span>
 			</li>
 		</ul>
 	</div>
 </div>
-
-<style>
-	.p-form-group {
-		margin-bottom: 1.5rem;
-	}
-	.p-label {
-		display: block;
-		font-size: 0.75rem;
-		font-weight: 800;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-		color: #4b5563; /* gray-600 */
-		margin-bottom: 0.5rem;
-	}
-	.p-input {
-		width: 100%;
-		padding: 0.875rem 1rem;
-		border: 2px solid #000;
-		border-radius: 0.75rem;
-		font-weight: 800;
-		font-size: 0.875rem;
-		background-color: #fff;
-		transition: all 0.2s;
-		outline: none;
-	}
-	.p-input:focus {
-		box-shadow: 4px 4px 0px #1E293B;
-	}
-	.wire-btn {
-		padding: 1rem 2rem;
-		border: 2px solid;
-		border-radius: 0.75rem;
-		font-size: 0.875rem;
-		cursor: pointer;
-		transition: all 0.2s;
-	}
-</style>

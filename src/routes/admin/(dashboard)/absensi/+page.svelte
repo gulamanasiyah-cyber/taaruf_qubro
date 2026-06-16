@@ -152,132 +152,132 @@
 	});
 </script>
 
-<div class="space-y-8 pb-20">
-	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 px-4 md:px-0">
-		<div class="text-center lg:text-left">
-			<h1 class="text-3xl md:text-4xl font-black uppercase tracking-tighter text-black">
-				Sistem <span class="text-primary">Absensi</span>
+<div class="space-y-6 pb-20">
+	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-2 md:px-0">
+		<div>
+			<h1 class="text-2xl font-black tracking-tight text-black leading-tight uppercase">
+				Sistem Absensi
 			</h1>
-			<p class="text-[0.7rem] md:text-[0.8rem] font-bold text-gray-400 uppercase tracking-widest mt-2">
+			<p class="text-xs text-gray-500 font-bold tracking-wider uppercase mt-1">
 				Verifikasi Kehadiran & Aktivasi Katalog
 			</p>
 		</div>
 
-		<div class="flex flex-col sm:flex-row gap-4">
-			<div class="p-card-mini bg-white flex items-center gap-6 px-8 py-4 border-4 border-black shadow-[4px_4px_0px_#000]">
+		<div class="flex flex-col sm:flex-row gap-3 items-center">
+			<div class="bg-white flex items-center gap-4 px-4 py-2 border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
 				<div class="flex flex-col items-center">
-					<span class="text-[0.6rem] font-black text-gray-400 uppercase">Hadir</span>
-					<span class="text-2xl font-black text-primary">{presentCount}</span>
+					<span class="text-[0.55rem] font-black text-gray-400 uppercase tracking-wider">Hadir</span>
+					<span class="text-lg font-black text-primary mt-0.5">{presentCount}</span>
 				</div>
-				<div class="w-0.5 h-8 bg-gray-100"></div>
+				<div class="w-[2px] h-6 bg-black"></div>
 				<div class="flex flex-col items-center">
-					<span class="text-[0.6rem] font-black text-gray-400 uppercase">Total</span>
-					<span class="text-2xl font-black">{totalCount}</span>
+					<span class="text-[0.55rem] font-black text-gray-400 uppercase tracking-wider">Total</span>
+					<span class="text-lg font-black text-black mt-0.5">{totalCount}</span>
 				</div>
 			</div>
 			
 			<button 
 				onclick={isScanning ? stopScanner : startScanner}
-				class="btn !bg-black !text-white px-8 h-16 flex items-center justify-center gap-3 border-4 border-black shadow-[6px_6px_0px_#333] active:shadow-none active:translate-y-1 transition-all font-black uppercase tracking-widest text-sm"
+				class="btn w-full sm:w-auto px-4 h-9 bg-primary text-white border-2 border-black rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-2 cursor-pointer"
 			>
-				<i class="ph-bold {isScanning ? 'ph-stop-circle' : 'ph-scan'} text-2xl"></i>
+				<i class="ph-bold {isScanning ? 'ph-stop-circle' : 'ph-scan'} text-lg"></i>
 				{isScanning ? 'Hentikan Scan' : 'Mulai Scanning'}
 			</button>
 		</div>
 	</header>
 
-	<div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+	<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 px-2 md:px-0">
 		<!-- Main Content -->
-		<div class="lg:col-span-8 space-y-8">
+		<div class="lg:col-span-8 space-y-6">
 			{#if isScanning}
 				<div 
-					class="w-full bg-black border-4 border-black rounded-[2rem] overflow-hidden shadow-[12px_12px_0px_#000] relative aspect-square max-w-md mx-auto"
+					class="w-full bg-slate-900 border-4 border-black rounded-2xl overflow-hidden shadow-[4px_4px_0px_#000] relative aspect-square max-w-md mx-auto"
 					in:fade
 				>
 					<div id="reader" class="w-full h-full"></div>
-					<div class="absolute inset-0 pointer-events-none border-[40px] border-black/40">
-						<div class="w-full h-full border-4 border-primary rounded-xl animate-pulse"></div>
+					<div class="absolute inset-0 pointer-events-none border-[30px] border-slate-950/40">
+						<div class="w-full h-full border-2 border-indigo-500 rounded-xl animate-pulse"></div>
 					</div>
-					<div class="absolute bottom-10 left-0 right-0 text-center">
-						<p class="text-white font-black uppercase text-[0.65rem] tracking-[0.3em] bg-black/60 inline-block px-4 py-2 rounded-full">Arahkan Kamera ke QR Pass</p>
+					<div class="absolute bottom-6 left-0 right-0 text-center">
+						<p class="text-white font-black uppercase text-[0.6rem] tracking-widest bg-slate-955/80 border-2 border-white inline-block px-3.5 py-1.5 rounded-xl">Arahkan Kamera ke QR Pass</p>
 					</div>
 				</div>
 			{:else}
 				<!-- Search and List -->
-				<div class="bg-white border-4 border-black rounded-[2rem] overflow-hidden shadow-[8px_8px_0px_#000]">
-					<!-- Manual Code Entry (for Scanners/Manual Typing) -->
-					<div class="p-8 border-b-4 border-black bg-primary/5 flex flex-col gap-4">
-						<label class="text-[0.7rem] font-black uppercase tracking-[0.2em] text-gray-500 flex items-center gap-2">
-							<i class="ph-bold ph-keyboard"></i> Input Kode Unik Manual
+				<div class="bg-white border-4 border-black rounded-2xl overflow-hidden shadow-[6px_6px_0px_#1E293B]">
+					<!-- Manual Code Entry -->
+					<div class="p-5 border-b-2 border-black bg-gray-50/50 flex flex-col gap-3">
+						<label class="text-[0.6rem] font-black uppercase tracking-wider text-gray-500 flex items-center gap-2">
+							<i class="ph-bold ph-keyboard text-sm"></i> Input Kode Unik Manual
 						</label>
-						<div class="flex gap-4">
-							<div class="p-input !bg-white flex-1 flex items-center px-6 py-4 shadow-[4px_4px_0px_#000]">
+						<div class="flex gap-2">
+							<div class="flex-1 flex items-center px-3 py-1.5 bg-white border-2 border-black rounded-lg shadow-[2px_2px_0px_#000]">
 								<input 
 									type="text" 
 									placeholder="Ketik Kode Unik Peserta..." 
-									class="bg-transparent border-none outline-none font-black text-lg w-full placeholder:text-gray-200"
+									class="bg-transparent border-none outline-none font-bold text-sm w-full placeholder:text-gray-400 text-black uppercase"
 									bind:value={manualCode}
 									onkeydown={(e) => e.key === 'Enter' && (markAttendanceByUnik(manualCode), manualCode = "")}
 								/>
 							</div>
-							<PButton 
-								variant="primary" 
+							<button 
 								onclick={() => (markAttendanceByUnik(manualCode), manualCode = "")}
+								class="btn px-4 py-2 bg-primary text-white border-2 border-black rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 cursor-pointer h-9"
 							>
 								CEK IN
-							</PButton>
+							</button>
 						</div>
 					</div>
 
-					<div class="p-6 border-b-4 border-black bg-gray-50 flex items-center gap-4">
-						<i class="ph-bold ph-magnifying-glass text-xl text-gray-400"></i>
+					<div class="p-4 border-b-2 border-black bg-gray-50/20 flex items-center gap-3">
+						<i class="ph-bold ph-magnifying-glass text-black text-base"></i>
 						<input 
 							type="text" 
 							placeholder="Cari Peserta untuk verifikasi manual..." 
-							class="bg-transparent border-none outline-none font-black text-sm w-full placeholder:text-gray-300"
+							class="bg-transparent border-none outline-none font-bold text-xs w-full placeholder:text-gray-400 text-black uppercase"
 							bind:value={searchQuery}
 						/>
 					</div>
 
-					<div class="divide-y-4 divide-black max-h-[600px] overflow-y-auto">
+					<div class="divide-y-2 divide-black max-h-[500px] overflow-y-auto">
 						{#each filteredParticipants as p}
-							<div class="p-6 flex items-center justify-between group hover:bg-gray-50 transition-colors">
-								<div class="flex items-center gap-4">
-									<div class="w-12 h-12 rounded-xl border-2 border-black bg-gray-50 overflow-hidden shrink-0">
+							<div class="p-4 flex items-center justify-between group hover:bg-gray-50 transition-colors">
+								<div class="flex items-center gap-3">
+									<div class="w-10 h-10 rounded-lg border-2 border-black bg-gray-55 overflow-hidden shrink-0 shadow-[1px_1px_0px_#000]">
 										{#if p.foto}
 											<img src={Array.isArray(p.foto) ? p.foto[0] : p.foto.split(',')[0]} alt="" class="w-full h-full object-cover"/>
 										{:else}
-											<div class="w-full h-full flex items-center justify-center text-gray-200">
-												<i class="ph-fill ph-user text-2xl"></i>
+											<div class="w-full h-full flex items-center justify-center text-gray-300">
+												<i class="ph-fill ph-user text-xl"></i>
 											</div>
 										{/if}
 									</div>
 									<div>
-										<h4 class="font-black uppercase text-sm">{p.nama}</h4>
-										<p class="text-[0.6rem] font-bold text-gray-400 uppercase tracking-widest">
+										<h4 class="font-black text-black uppercase text-xs">{p.nama}</h4>
+										<p class="text-[0.6rem] font-bold text-gray-500 uppercase tracking-wider mt-0.5">
 											{p.daerah} • {p.nomor_peserta}
 										</p>
 									</div>
 								</div>
 
 								{#if p.isPresent}
-									<div class="flex items-center gap-2 px-4 py-2 bg-green-100 border-2 border-black rounded-xl">
-										<i class="ph-bold ph-check-circle text-green-600 text-xl"></i>
-										<span class="text-[0.65rem] font-black uppercase text-green-600">HADIR</span>
+									<div class="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-100 border-2 border-black rounded-lg text-emerald-800 shadow-[1px_1px_0px_#000]">
+										<i class="ph-bold ph-check-circle text-base"></i>
+										<span class="text-[0.6rem] font-black uppercase tracking-wider">HADIR</span>
 									</div>
 								{:else}
 									<button 
 										onclick={() => executeAttendance(p)}
-										class="px-6 py-2 bg-white border-2 border-black rounded-xl font-black text-[0.65rem] uppercase tracking-widest shadow-[3px_3px_0px_#000] active:shadow-none active:translate-y-0.5 hover:bg-primary hover:text-white transition-all"
+										class="btn px-3.5 py-1.5 bg-white border-2 border-black text-black rounded-lg font-black text-[0.65rem] uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 cursor-pointer"
 									>
 										TANDAI HADIR
 									</button>
 								{/if}
 							</div>
 						{:else}
-							<div class="py-20 text-center opacity-30">
-								<i class="ph-bold ph-users-three text-5xl mb-4"></i>
-								<p class="font-black uppercase tracking-widest">Tidak ada peserta ditemukan</p>
+							<div class="py-16 text-center opacity-30">
+								<i class="ph-bold ph-users-three text-4xl text-black mb-2"></i>
+								<p class="text-xs font-black uppercase tracking-wider text-black">Tidak ada peserta ditemukan</p>
 							</div>
 						{/each}
 					</div>
@@ -286,59 +286,59 @@
 		</div>
 
 		<!-- Stats Sidebar -->
-		<div class="lg:col-span-4 space-y-8">
-			<div class="p-card bg-white border-4 border-black p-8 rounded-[2rem] shadow-[8px_8px_0px_#000]">
-				<h3 class="font-black uppercase tracking-[0.2em] text-[0.7rem] text-gray-400 mb-8 border-b-2 border-black/5 pb-4">Distribusi Gender</h3>
+		<div class="lg:col-span-4 space-y-6">
+			<div class="bg-white border-4 border-black rounded-2xl p-6 shadow-[6px_6px_0px_#1E293B]">
+				<h3 class="font-black uppercase tracking-wider text-[0.65rem] text-gray-400 mb-6 border-b-2 border-black pb-3">Distribusi Gender</h3>
 				
-				<div class="space-y-6">
+				<div class="space-y-5">
 					<!-- Laki-laki -->
-					<div class="space-y-3">
+					<div class="space-y-2">
 						<div class="flex justify-between items-end">
-							<span class="text-xs font-black uppercase flex items-center gap-2">
-								<i class="ph-bold ph-gender-male text-soft-periwinkle-strong text-xl"></i> Laki-laki
+							<span class="text-[0.65rem] font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+								<i class="ph-bold ph-gender-male text-soft-periwinkle text-base"></i> Laki-laki
 							</span>
-							<span class="text-sm font-black">{genderStats.L} / {genderStats.totalL}</span>
+							<span class="text-xs font-black text-black">{genderStats.L} / {genderStats.totalL}</span>
 						</div>
-						<div class="w-full h-4 bg-gray-100 border-2 border-black rounded-full overflow-hidden">
+						<div class="w-full h-3.5 bg-gray-100 border-2 border-black rounded-full overflow-hidden">
 							<div 
-								class="h-full bg-soft-periwinkle border-r-2 border-black transition-all duration-1000"
-								style="width: {(genderStats.L / genderStats.totalL) * 100}%"
+								class="h-full bg-soft-periwinkle rounded-full transition-all duration-1000 border-r-2 border-black"
+								style="width: {genderStats.totalL ? (genderStats.L / genderStats.totalL) * 100 : 0}%"
 							></div>
 						</div>
 					</div>
 
 					<!-- Perempuan -->
-					<div class="space-y-3">
+					<div class="space-y-2">
 						<div class="flex justify-between items-end">
-							<span class="text-xs font-black uppercase flex items-center gap-2">
-								<i class="ph-bold ph-gender-female text-plum text-xl"></i> Perempuan
+							<span class="text-[0.65rem] font-black uppercase tracking-wider text-black flex items-center gap-1.5">
+								<i class="ph-bold ph-gender-female text-plum text-base"></i> Perempuan
 							</span>
-							<span class="text-sm font-black">{genderStats.P} / {genderStats.totalP}</span>
+							<span class="text-xs font-black text-black">{genderStats.P} / {genderStats.totalP}</span>
 						</div>
-						<div class="w-full h-4 bg-gray-100 border-2 border-black rounded-full overflow-hidden">
+						<div class="w-full h-3.5 bg-gray-100 border-2 border-black rounded-full overflow-hidden">
 							<div 
-								class="h-full bg-plum border-r-2 border-black transition-all duration-1000"
-								style="width: {(genderStats.P / genderStats.totalP) * 100}%"
+								class="h-full bg-plum rounded-full transition-all duration-1000 border-r-2 border-black"
+								style="width: {genderStats.totalP ? (genderStats.P / genderStats.totalP) * 100 : 0}%"
 							></div>
 						</div>
 					</div>
 				</div>
 
-				<div class="mt-10 p-6 bg-primary/5 border-2 border-black border-dashed rounded-2xl">
-					<p class="text-[0.6rem] font-bold leading-relaxed text-gray-500 uppercase italic">
+				<div class="mt-8 p-4 bg-white border-2 border-black border-dashed rounded-xl">
+					<p class="text-[0.55rem] font-bold leading-relaxed text-gray-500 uppercase tracking-wider">
 						* Peserta yang belum melakukan absensi tidak akan muncul di halaman Discovery peserta lain.
 					</p>
 				</div>
 			</div>
 
 			<!-- Quick Instructions -->
-			<div class="p-8 bg-black text-white rounded-[2rem] shadow-[8px_8px_0px_#1E293B]">
-				<h3 class="font-black text-sm uppercase tracking-widest mb-6">Instruksi Scan</h3>
-				<ul class="space-y-4 text-[0.65rem] font-bold text-white/70 uppercase tracking-wide">
-					<li class="flex gap-3"><span class="text-primary">01</span> Gunakan kamera belakang untuk hasil terbaik.</li>
-					<li class="flex gap-3"><span class="text-primary">02</span> Pastikan pencahayaan cukup terang.</li>
-					<li class="flex gap-3"><span class="text-primary">03</span> Posisikan QR Pass di tengah kotak hijau.</li>
-					<li class="flex gap-3"><span class="text-primary">04</span> Tunggu bunyi bip/notifikasi konfirmasi.</li>
+			<div class="p-6 bg-black border-4 border-black text-white rounded-2xl shadow-[6px_6px_0px_#1E293B]">
+				<h3 class="font-black text-xs uppercase tracking-wider mb-4">Instruksi Scan</h3>
+				<ul class="space-y-3.5 text-[0.6rem] font-bold text-gray-400 uppercase tracking-wider leading-relaxed">
+					<li class="flex gap-2.5"><span class="text-primary font-black">01</span> Gunakan kamera belakang untuk hasil terbaik.</li>
+					<li class="flex gap-2.5"><span class="text-primary font-black">02</span> Pastikan pencahayaan cukup terang.</li>
+					<li class="flex gap-2.5"><span class="text-primary font-black">03</span> Posisikan QR Pass di tengah kotak hijau.</li>
+					<li class="flex gap-2.5"><span class="text-primary font-black">04</span> Tunggu bunyi bip/notifikasi konfirmasi.</li>
 				</ul>
 			</div>
 		</div>
@@ -351,7 +351,7 @@
 	}
 	:global(#reader video) {
 		object-fit: cover !important;
-		border-radius: 1.5rem;
+		border-radius: 1rem;
 	}
 	:global(#reader __dashboard) {
 		display: none !important;

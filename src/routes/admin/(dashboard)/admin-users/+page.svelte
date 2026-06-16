@@ -10,170 +10,165 @@
 		{ id: 5, name: 'Admin Absensi 2', email: 'absensi2@pdkt.id', role: 'absensi', status: 'Active', lastLogin: '2024-04-17 16:10' },
 	];
 
+	const roleLabel: Record<string, { label: string; color: string; bg: string }> = {
+		super_admin: { label: 'Super Admin', color: '#ffffff', bg: '#000000' },
+		absensi: { label: 'Absensi', color: '#000000', bg: '#93C5FD' },
+		rr: { label: 'Romantic Room', color: '#ffffff', bg: '#db2777' },
+	};
+
 	function handleEdit(id: number) {
 		console.log('Edit admin', id);
-		// TODO: Navigate to edit page
 	}
 
 	function handleDelete(id: number) {
 		if (confirm('Are you sure you want to delete this admin?')) {
 			console.log('Delete admin', id);
-			// TODO: Delete from backend
 		}
 	}
 
 	function handleToggleStatus(id: number) {
 		console.log('Toggle status', id);
-		// TODO: Update status
 	}
 </script>
 
-<div class="space-y-8">
-	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+<div class="space-y-6 pb-20">
+	<!-- Header -->
+	<header class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 		<div>
-			<h2 class="text-3xl font-black uppercase tracking-tight">Kelola Admin</h2>
-			<p class="text-[0.75rem] font-bold text-gray-500 uppercase tracking-widest mt-1">Management for administrator accounts</p>
+			<h1 class="text-2xl font-black tracking-tight text-black leading-tight uppercase">
+				Kelola Admin
+			</h1>
+			<p class="text-xs text-gray-500 font-bold tracking-wider uppercase mt-1">
+				Management for administrator accounts
+			</p>
 		</div>
-		<div class="flex gap-3">
-			<button
-				class="btn !bg-white hover:!bg-gray-50 border-2"
-				onclick={() => goto('/admin')}
-			>
-				<i class="ph-bold ph-arrow-left mr-2"></i> Back to Dashboard
-			</button>
-			<button
-				class="btn !bg-primary !text-white !border-black shadow-[4px_4px_0px_#1E293B]"
-				onclick={() => goto('/admin/admin-users/add')}
-			>
-				<i class="ph-bold ph-plus mr-2"></i> Tambah Admin
-			</button>
-		</div>
+		<button
+			onclick={() => goto('/admin/admin-users/add')}
+			class="btn w-full sm:w-auto px-4 bg-primary text-white border-2 border-black rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-2 cursor-pointer h-9 shrink-0"
+		>
+			<i class="ph-bold ph-plus-circle text-lg"></i> Tambah Admin
+		</button>
 	</header>
 
-	<!-- Stats Cards -->
-	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-		<div class="bg-white border-4 border-black p-6 shadow-[6px_6px_0px_#1E293B]">
-			<p class="text-[0.65rem] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Total Admin</p>
-			<h3 class="text-4xl font-black mb-2">5</h3>
-			<p class="text-[0.7rem] font-bold text-soft-periwinkle uppercase tracking-wider">All Roles</p>
-		</div>
-		<div class="bg-white border-4 border-black p-6 shadow-[6px_6px_0px_#1E293B]">
-			<p class="text-[0.65rem] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Active</p>
-			<h3 class="text-4xl font-black mb-2">4</h3>
-			<p class="text-[0.7rem] font-bold text-green-600 uppercase tracking-wider">Online / Active</p>
-		</div>
-		<div class="bg-white border-4 border-black p-6 shadow-[6px_6px_0px_#1E293B]">
-			<p class="text-[0.65rem] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Super Admin</p>
-			<h3 class="text-4xl font-black mb-2">1</h3>
-			<p class="text-[0.7rem] font-bold text-plum uppercase tracking-wider">Highest Privilege</p>
-		</div>
-		<div class="bg-white border-4 border-black p-6 shadow-[6px_6px_0px_#1E293B]">
-			<p class="text-[0.65rem] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">Last Added</p>
-			<h3 class="text-4xl font-black mb-2">2 days</h3>
-			<p class="text-[0.7rem] font-bold text-amber-500 uppercase tracking-wider">Since last admin</p>
-		</div>
+	<!-- Stats mini cards -->
+	<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+		{#each [
+			{ label: 'Total Admin', value: '5', detail: 'All Roles', shadowColor: '#93C5FD' },
+			{ label: 'Active', value: '4', detail: 'Online / Active', shadowColor: '#86EFAC' },
+			{ label: 'Super Admin', value: '1', detail: 'Highest Privilege', shadowColor: '#F472B6' },
+			{ label: 'Last Added', value: '2d', detail: 'Since last admin', shadowColor: '#FCD34D' },
+		] as card}
+			<div class="p-5 rounded-2xl border-4 border-black bg-white shadow-[4px_4px_0px_#000] transition-all hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[2px_2px_0px_#000]">
+				<p class="text-[0.58rem] font-black uppercase tracking-widest text-gray-500 mb-2">{card.label}</p>
+				<div class="flex items-baseline gap-2">
+					<h3 class="text-2xl font-black text-black">{card.value}</h3>
+					<span class="text-[0.55rem] font-bold px-1.5 py-0.5 border-2 border-black rounded uppercase shadow-[1px_1px_0px_#000]" style="background-color: {card.shadowColor};">
+						{card.detail}
+					</span>
+				</div>
+			</div>
+		{/each}
 	</div>
 
-	<!-- Table -->
-	<div class="bg-white border-4 border-black shadow-[8px_8px_0px_#1E293B] overflow-hidden">
-		<div class="p-6 border-b-4 border-black bg-gray-50 flex items-center justify-between">
-			<h4 class="text-xl font-black uppercase tracking-tight">Daftar Admin</h4>
-			<div class="flex items-center gap-4">
-				<div class="p-input !py-2 !px-4 flex items-center gap-3 !w-64 shadow-[2px_2px_0px_#1E293B]">
-					<i class="ph ph-magnifying-glass text-gray-500 font-bold"></i>
+	<!-- Table Card -->
+	<div class="bg-white rounded-2xl border-4 border-black shadow-[6px_6px_0px_#1E293B] overflow-hidden mb-6">
+		<!-- Table header bar -->
+		<div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-black bg-gray-50/50">
+			<h4 class="text-xs font-black uppercase text-black">Daftar Admin</h4>
+			<div class="flex flex-wrap items-center gap-2">
+				<!-- Search -->
+				<div class="flex items-center gap-2 px-3.5 py-1.5 bg-white border-2 border-black rounded-xl w-56 shadow-[2px_2px_0px_#000]">
+					<i class="ph ph-magnifying-glass text-black text-sm"></i>
 					<input
 						type="text"
 						placeholder="Cari nama atau email..."
-						class="bg-transparent border-none outline-none font-bold text-[0.8rem] w-full"
+						class="bg-transparent border-none outline-none text-xs w-full placeholder:text-gray-400 text-black font-bold uppercase"
 					/>
 				</div>
-				<select class="p-input !py-2 !px-4 !w-48 appearance-none cursor-pointer">
-					<option value="">Semua Role</option>
-					<option value="superadmin">Super Admin</option>
-					<option value="admin">Administrator</option>
-					<option value="moderator">Moderator</option>
-					<option value="viewer">Viewer</option>
-				</select>
+				<!-- Role filter -->
+				<div class="relative flex items-center px-3.5 py-1.5 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
+					<select class="appearance-none bg-transparent border-none outline-none text-xs font-bold text-black cursor-pointer pr-6">
+						<option value="" class="font-bold text-black">Semua Role</option>
+						<option value="super_admin" class="font-bold text-black">Super Admin</option>
+						<option value="absensi" class="font-bold text-black">Absensi</option>
+						<option value="rr" class="font-bold text-black">Romantic Room</option>
+					</select>
+					<i class="ph-bold ph-caret-down absolute right-2.5 top-1/2 -translate-y-1/2 text-black text-xs pointer-events-none"></i>
+				</div>
 			</div>
 		</div>
 
 		<div class="overflow-x-auto">
-			<table class="w-full">
+			<table class="w-full text-left border-collapse">
 				<thead>
-					<tr class="border-b-2 border-black bg-gray-100 text-left">
-						<th class="p-4 font-black uppercase text-[0.7rem] tracking-widest text-gray-500">Nama</th>
-						<th class="p-4 font-black uppercase text-[0.7rem] tracking-widest text-gray-500">Email</th>
-						<th class="p-4 font-black uppercase text-[0.7rem] tracking-widest text-gray-500">Role</th>
-						<th class="p-4 font-black uppercase text-[0.7rem] tracking-widest text-gray-500">Status</th>
-						<th class="p-4 font-black uppercase text-[0.7rem] tracking-widest text-gray-500">Last Login</th>
-						<th class="p-4 font-black uppercase text-[0.7rem] tracking-widest text-gray-500">Actions</th>
+					<tr class="border-b-2 border-black bg-gray-100 text-black">
+						<th class="px-5 py-3.5 font-black uppercase text-[0.55rem] tracking-wider">Nama</th>
+						<th class="px-5 py-3.5 font-black uppercase text-[0.55rem] tracking-wider">Email</th>
+						<th class="px-5 py-3.5 font-black uppercase text-[0.55rem] tracking-wider">Role</th>
+						<th class="px-5 py-3.5 font-black uppercase text-[0.55rem] tracking-wider">Status</th>
+						<th class="px-5 py-3.5 font-black uppercase text-[0.55rem] tracking-wider">Last Login</th>
+						<th class="px-5 py-3.5 font-black uppercase text-[0.55rem] tracking-wider text-right">Actions</th>
 					</tr>
 				</thead>
-				<tbody>
+				<tbody class="divide-y-2 divide-black">
 					{#each admins as admin}
-						<tr class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
-							<td class="p-4">
-								<div class="flex items-center gap-4">
-									<div class="w-10 h-10 bg-soft-periwinkle border-2 border-black rounded-lg flex items-center justify-center">
-										<i class="ph-bold ph-user text-white"></i>
+						{@const role = roleLabel[admin.role] || { label: admin.role, color: '#000000', bg: '#ffffff' }}
+						<tr class="hover:bg-gray-50 transition-colors">
+							<td class="px-5 py-4">
+								<div class="flex items-center gap-3">
+									<div class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center text-black font-black text-xs shrink-0 shadow-[1px_1px_0px_#000]">
+										{admin.name[0]}
 									</div>
 									<div>
-										<p class="font-black text-[0.85rem]">{admin.name}</p>
-										<p class="text-[0.65rem] font-bold text-gray-400">ID: ADM-{admin.id}</p>
+										<p class="text-xs font-black text-black uppercase">{admin.name}</p>
+										<p class="text-[0.58rem] font-bold text-gray-500 uppercase mt-0.5">ADM-{admin.id}</p>
 									</div>
 								</div>
 							</td>
-							<td class="p-4">
-								<p class="font-bold text-[0.85rem]">{admin.email}</p>
+							<td class="px-5 py-4">
+								<span class="text-xs font-bold text-gray-500 uppercase">{admin.email}</span>
 							</td>
-							<td class="p-4">
-								<span class="p-badge
-									{admin.role === 'Super Administrator' ? '!bg-plum !text-white !border-plum' :
-									admin.role === 'Administrator' ? '!bg-primary !text-white !border-primary' :
-									admin.role === 'Moderator' ? '!bg-amber-500 !text-white !border-amber-500' :
-									'!bg-gray-300 !text-gray-700 !border-gray-500'}">
-									{admin.role}
+							<td class="px-5 py-4">
+								<span
+									class="px-2.5 py-1 rounded-lg text-[0.58rem] font-black uppercase tracking-wider border-2 border-black shadow-[1px_1px_0px_#000]"
+									style="background-color: {role.bg}; color: {role.color}; border-color: #000000;"
+								>
+									{role.label}
 								</span>
 							</td>
-							<td class="p-4">
+							<td class="px-5 py-4">
 								<div class="flex items-center gap-2">
-									<span class="p-badge {admin.status === 'Active' ? '!bg-green-100 !text-green-700 !border-green-700' : '!bg-gray-100 !text-gray-700 !border-gray-500'}">
+									<span class="px-2.5 py-1 rounded-lg text-[0.58rem] font-black uppercase tracking-wider border-2 border-black shadow-[1px_1px_0px_#000] {admin.status === 'Active' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-500'}">
 										{admin.status}
 									</span>
 									<button
-										class="w-8 h-8 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-100 transition-colors"
+										class="w-6 h-6 rounded-lg flex items-center justify-center hover:bg-gray-100 transition-colors cursor-pointer border border-transparent"
 										onclick={() => handleToggleStatus(admin.id)}
 										title="Toggle Status"
 									>
-										<i class="ph-bold {admin.status === 'Active' ? 'ph-toggle-right text-green-600' : 'ph-toggle-left text-gray-400'}"></i>
+										<i class="ph-bold {admin.status === 'Active' ? 'ph-toggle-right text-emerald-600' : 'ph-toggle-left text-gray-400'} text-lg"></i>
 									</button>
 								</div>
 							</td>
-							<td class="p-4">
-								<p class="font-bold text-[0.8rem]">{admin.lastLogin}</p>
-								<p class="text-[0.65rem] font-bold text-gray-400">UTC+7</p>
+							<td class="px-5 py-4">
+								<p class="text-xs font-bold text-black uppercase">{admin.lastLogin}</p>
+								<p class="text-[0.58rem] font-bold text-gray-400 uppercase mt-0.5">UTC+7</p>
 							</td>
-							<td class="p-4">
-								<div class="flex items-center gap-2">
+							<td class="px-5 py-4 text-right">
+								<div class="flex justify-end items-center gap-1.5">
 									<button
-										class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-100 transition-colors"
+										class="w-7 h-7 rounded-lg flex items-center justify-center bg-white hover:bg-gray-100 text-black transition-all cursor-pointer border-2 border-black shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5"
 										onclick={() => handleEdit(admin.id)}
 										title="Edit"
 									>
-										<i class="ph-bold ph-pencil text-primary"></i>
+										<i class="ph-bold ph-pencil-simple text-xs"></i>
 									</button>
 									<button
-										class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-100 transition-colors"
+										class="w-7 h-7 rounded-lg flex items-center justify-center bg-red-100 hover:bg-red-200 text-red-750 transition-all cursor-pointer border-2 border-black shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5"
 										onclick={() => handleDelete(admin.id)}
 										title="Delete"
 									>
-										<i class="ph-bold ph-trash text-red-600"></i>
-									</button>
-									<button
-										class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-100 transition-colors"
-										onclick={() => goto(`/admin/admin-users/${admin.id}`)} title="View"
-									>
-										<i class="ph-bold ph-eye text-gray-700"></i>
+										<i class="ph-bold ph-trash text-xs"></i>
 									</button>
 								</div>
 							</td>
@@ -183,81 +178,40 @@
 			</table>
 		</div>
 
-		<div class="p-6 border-t-4 border-black bg-gray-50 flex items-center justify-between">
-			<p class="text-[0.75rem] font-bold text-gray-500">Showing 5 of 5 administrators</p>
-			<div class="flex gap-2">
-				<button class="btn !bg-white border-2 disabled:opacity-50" disabled>
-					<i class="ph-bold ph-caret-left"></i> Prev
+		<!-- Pagination -->
+		<div class="px-5 py-4 border-t-2 border-black flex items-center justify-between bg-gray-50/50">
+			<p class="text-[0.65rem] font-bold text-gray-500 uppercase">Showing 5 of 5 administrators</p>
+			<div class="flex items-center gap-1.5">
+				<button class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center text-black hover:bg-gray-100 transition-all shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 disabled:opacity-40 cursor-pointer" disabled>
+					<i class="ph-bold ph-caret-left text-xs"></i>
 				</button>
-				<button class="btn !bg-primary !text-white !border-black">1</button>
-				<button class="btn !bg-white border-2">2</button>
-				<button class="btn !bg-white border-2">
-					Next <i class="ph-bold ph-caret-right"></i>
+				<button class="w-8 h-8 rounded-xl bg-slate-900 text-white border-2 border-black flex items-center justify-center text-xs font-black shadow-[1px_1px_0px_#000] cursor-pointer">1</button>
+				<button class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center text-black text-xs font-black hover:bg-gray-100 transition-all shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 cursor-pointer">2</button>
+				<button class="w-8 h-8 rounded-xl bg-white border-2 border-black flex items-center justify-center text-black hover:bg-gray-100 transition-all shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 cursor-pointer">
+					<i class="ph-bold ph-caret-right text-xs"></i>
 				</button>
 			</div>
 		</div>
 	</div>
 
 	<!-- Info Panel -->
-	<div class="bg-gray-50 border-2 border-black p-6">
-		<h4 class="text-lg font-black uppercase tracking-tight mb-4">Guidelines</h4>
-		<ul class="text-sm space-y-2">
-			<li class="flex items-start gap-3">
-				<i class="ph ph-info text-primary mt-0.5"></i>
-				<span class="font-bold">Super Administrator</span> can manage all admin accounts and system settings.
+	<div class="bg-white border-2 border-black border-dashed p-5 rounded-2xl shadow-[4px_4px_0px_#000]">
+		<h4 class="text-xs font-black text-black uppercase tracking-wider mb-3 flex items-center gap-2">
+			<i class="ph-bold ph-info text-black text-sm"></i> Guidelines
+		</h4>
+		<ul class="space-y-2">
+			<li class="flex items-start gap-2.5 text-xs text-gray-500 font-bold uppercase tracking-wider">
+				<i class="ph ph-shield-check text-black mt-0.5 text-sm shrink-0"></i>
+				<span><strong>Super Administrator</strong> can manage all admin accounts and system settings.</span>
 			</li>
-			<li class="flex items-start gap-3">
-				<i class="ph ph-warning-circle text-amber-500 mt-0.5"></i>
-				<span class="font-bold">Deleting an admin</span> is irreversible. Ensure you have proper authorization.
+			<li class="flex items-start gap-2.5 text-xs text-gray-500 font-bold uppercase tracking-wider">
+				<i class="ph ph-warning-circle text-black mt-0.5 text-sm shrink-0"></i>
+				<span><strong>Deleting an admin</strong> is irreversible. Ensure you have proper authorization.</span>
 			</li>
-			<li class="flex items-start gap-3">
-				<i class="ph ph-shield-check text-green-600 mt-0.5"></i>
-				<span class="font-bold">Status "Inactive"</span> means the admin cannot log in until reactivated.
+			<li class="flex items-start gap-2.5 text-xs text-gray-500 font-bold uppercase tracking-wider">
+				<i class="ph ph-user-x text-black mt-0.5 text-sm shrink-0"></i>
+				<span><strong>Status "Inactive"</strong> means the admin cannot log in until reactivated.</span>
 			</li>
 		</ul>
 	</div>
 </div>
-
-<style>
-	.btn {
-		padding: 0.75rem 1.5rem;
-		border: 2px solid #000;
-		border-radius: 0.75rem;
-		font-weight: 800;
-		font-size: 0.875rem;
-		background-color: #fff;
-		cursor: pointer;
-		transition: all 0.2s;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-	}
-	.btn:hover {
-		transform: translateY(-2px);
-		box-shadow: 4px 4px 0px #1E293B;
-	}
-	.p-input {
-		width: 100%;
-		padding: 0.875rem 1rem;
-		border: 2px solid #000;
-		border-radius: 0.75rem;
-		font-weight: 800;
-		font-size: 0.875rem;
-		background-color: #fff;
-		transition: all 0.2s;
-		outline: none;
-	}
-	.p-input:focus {
-		box-shadow: 4px 4px 0px #1E293B;
-	}
-	.p-badge {
-		display: inline-block;
-		padding: 0.25rem 0.75rem;
-		border: 2px solid;
-		border-radius: 9999px;
-		font-size: 0.65rem;
-		font-weight: 800;
-		text-transform: uppercase;
-		letter-spacing: 0.05em;
-	}
-</style>

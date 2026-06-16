@@ -67,13 +67,12 @@
 
 	async function handleGoogleRegister() {
 		loading = true;
+		if (typeof window !== "undefined") {
+			localStorage.setItem("is_panitia_registration", "true");
+		}
 		const { error } = await supabase.auth.signInWithOAuth({
 			provider: 'google',
 			options: {
-				data: { 
-					role: "Generus", 
-					is_panitia: true 
-				},
 				redirectTo: window.location.origin + '/auth/callback'
 			}
 		});

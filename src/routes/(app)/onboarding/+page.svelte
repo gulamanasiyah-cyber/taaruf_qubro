@@ -169,7 +169,7 @@
 			// 2. Check for existing record
 			const { data: existingGen } = await supabase
 				.from("generus")
-				.select("id, nomor_peserta, nomor_unik")
+				.select("id, nomor_peserta, nomor_unik, is_panitia")
 				.eq("user_id", sess.session.user.id)
 				.maybeSingle();
 

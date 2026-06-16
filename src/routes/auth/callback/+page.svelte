@@ -24,7 +24,7 @@
 			// Check if generus record exists
 			const { data: existing } = await supabase
 				.from("generus")
-				.select("id")
+				.select("id, is_panitia")
 				.eq("user_id", session.user.id)
 				.single();
 

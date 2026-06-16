@@ -149,227 +149,119 @@
 	}
 </script>
 
-<div class="space-y-10">
-	<header
-		class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b-2 border-black/5"
-	>
-		<div class="text-center lg:text-left">
-			<h2 class="text-2xl md:text-3xl font-black uppercase tracking-tight">
-				Laporan Kecocokan
-			</h2>
-			<p
-				class="text-[0.65rem] md:text-[0.75rem] font-bold text-gray-500 uppercase tracking-widest mt-1"
-			>
-				Summary of matchmaking session outcomes
-			</p>
+<div class="space-y-6">
+	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-2 md:px-0 mb-6">
+		<div>
+			<h2 class="text-2xl font-black tracking-tight text-black uppercase">Laporan Kecocokan</h2>
+			<p class="text-xs text-gray-500 font-bold tracking-wider uppercase mt-1">Summary of matchmaking session outcomes</p>
 		</div>
-		<div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:max-w-3xl px-4 md:px-0">
-			<div
-				class="p-input !py-3 !px-5 flex items-center gap-4 !w-full lg:!w-72"
-			>
-				<i class="ph-bold ph-magnifying-glass text-gray-400 text-lg"
-				></i>
+		<div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:max-w-3xl">
+			<div class="p-input flex-1 flex items-center gap-2.5 py-2 px-3.5 shadow-[2px_2px_0px_#1E293B] w-full">
+				<i class="ph-bold ph-magnifying-glass text-black text-lg"></i>
 				<input
 					type="text"
 					placeholder="Cari Peserta..."
-					class="bg-transparent border-none outline-none font-bold text-[0.85rem] w-full placeholder:text-gray-300"
+					class="bg-transparent border-none outline-none font-bold text-xs w-full placeholder:text-gray-400 text-black uppercase"
 					bind:value={searchQuery}
 				/>
 			</div>
-			<div class="flex gap-3 w-full sm:w-auto">
-				<button
-					class="w-14 h-14 shrink-0 btn !bg-white border-2 border-black flex items-center justify-center transition-all active:translate-y-1 shadow-[4px_4px_0px_#000] active:shadow-none"
-				>
-					<i class="ph-bold ph-sliders-horizontal text-xl"></i>
+			<div class="flex gap-2 w-full sm:w-auto">
+				<button class="w-9 h-9 bg-white border-2 border-black rounded-lg flex items-center justify-center text-black hover:bg-gray-50 transition-all cursor-pointer shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5">
+					<i class="ph-bold ph-sliders-horizontal text-base"></i>
 				</button>
-				<button
-					class="flex-1 btn !bg-primary !text-white border-2 border-black font-black uppercase tracking-widest text-[0.7rem] px-8 h-14 flex items-center justify-center gap-2 transition-all active:translate-y-1 shadow-[4px_4px_0px_#000] active:shadow-none"
-				>
-					<i class="ph-bold ph-file-arrow-down text-xl"></i> Export CSV
+				<button class="px-4 py-2 bg-primary text-white border-2 border-black rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-1.5 h-9">
+					<i class="ph-bold ph-file-arrow-down text-base"></i> Export CSV
 				</button>
 			</div>
 		</div>
 	</header>
 
 	<!-- Match List Container -->
-	<div class="bg-white border-4 border-black mb-10 overflow-hidden">
+	<div class="bg-white border-4 border-black rounded-2xl shadow-[6px_6px_0px_#1E293B] overflow-hidden mb-6">
 		<!-- Desktop Table View -->
 		<div class="hidden lg:block overflow-x-auto">
 			<table class="w-full text-left border-collapse">
 				<thead>
-					<tr class="bg-gray-50 border-b-4 border-black text-center">
-						<th
-							class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400 text-left"
-							>Bilik</th
-						>
-						<th
-							class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400"
-							>Hasil</th
-						>
-						<th
-							class="px-8 py-4 text-[0.65rem] font-black uppercase tracking-widest text-gray-400"
-							>Keputusan Pemanggil</th
-						>
-						<th
-							class="px-8 py-4 text-[0.65rem] font-black uppercase tracking-widest text-gray-400"
-							>Keputusan Dipanggil</th
-						>
-						<th
-							class="px-4 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400"
-							>Pemanggil</th
-						>
-						<th
-							class="px-2 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400"
-							>Status Akhir</th
-						>
-						<th
-							class="px-4 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400 text-left"
-							>Dipanggil</th
-						>
-						<th
-							class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400 text-right"
-							>Waktu Sesi</th
-						>
+					<tr class="bg-gray-100 border-b-2 border-black text-black text-center font-black">
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider text-left">Bilik</th>
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider">Hasil</th>
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider">Keputusan Pemanggil</th>
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider">Keputusan Dipanggil</th>
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider text-left">Pemanggil</th>
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider">Status Akhir</th>
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider text-left">Dipanggil</th>
+						<th class="px-6 py-4 text-[0.6rem] uppercase tracking-wider text-right">Waktu Sesi</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y-2 divide-black/5">
+				<tbody class="divide-y-2 divide-black text-center">
 					{#each filteredMatches as match}
-						{@const isMatch =
-							match.status_req === "Lanjut" &&
-							match.status_tar === "Lanjut"}
-						{@const isZonk =
-							match.status_req === "Tidak Lanjut" ||
-							match.status_tar === "Tidak Lanjut"}
-						{@const isPending =
-							match.status_req === "Waiting" ||
-							match.status_tar === "Waiting"}
+						{@const isMatch = match.status_req === "Lanjut" && match.status_tar === "Lanjut"}
+						{@const isZonk = match.status_req === "Tidak Lanjut" || match.status_tar === "Tidak Lanjut"}
+						{@const isPending = match.status_req === "Waiting" || match.status_tar === "Waiting"}
 
-						<tr class="hover:bg-gray-50/50 transition-colors">
-							<td class="px-8 py-6">
+						<tr class="hover:bg-gray-50 transition-colors">
+							<td class="px-6 py-4 text-left">
 								<div class="flex flex-col">
-									<span
-										class="text-[0.8rem] font-black uppercase"
-										>{match.room_id || "N/A"}</span
-									>
-									<span
-										class="text-[0.6rem] font-bold text-gray-400 uppercase tracking-tighter italic"
-										>{match.session_duration_minutes || 0} Menit</span
-									>
+									<span class="text-xs font-black text-black uppercase">{match.room_id || "N/A"}</span>
+									<span class="text-[0.55rem] font-bold text-gray-500 uppercase tracking-wide mt-0.5">{match.session_duration_minutes || 0} Menit</span>
 								</div>
 							</td>
-							<td class="px-8 py-6">
-								<div class="flex items-center">
+							<td class="px-6 py-4">
+								<div class="flex items-center justify-center">
 									{#if isMatch}
-										<div
-											class="px-3 py-1.5 bg-green-500 text-white text-[0.65rem] font-black uppercase rounded-lg border-2 border-black shadow-[2px_2px_0px_#000] flex items-center gap-2"
-										>
-											<i class="ph-fill ph-heart"></i> MATCH!
-										</div>
-									{:else if isZonk}
-										<div
-											class="px-3 py-1.5 bg-red-400 text-black text-[0.65rem] font-black uppercase rounded-lg border-2 border-black opacity-60"
-										>
-											ZONK
-										</div>
-									{:else if isPending}
-										<div
-											class="px-3 py-1.5 bg-gray-100 text-gray-400 text-[0.65rem] font-black uppercase rounded-lg border-2 border-black border-dashed"
-										>
-											WAITING
+										<div class="px-2.5 py-0.5 bg-emerald-100 text-black text-[0.55rem] font-black uppercase rounded-full border-2 border-black flex items-center gap-1 shadow-[1px_1px_0px_#000]">
+											<i class="ph-fill ph-heart text-red-500"></i> MATCH!
 										</div>
 									{:else}
-										<div
-											class="px-3 py-1.5 bg-orange-300 text-black text-[0.65rem] font-black uppercase rounded-lg border-2 border-black"
-										>
-											PENDING
-										</div>
+										<span class="px-2.5 py-0.5 text-[0.55rem] font-black uppercase rounded-full border-2 border-black {isZonk ? 'bg-red-100 text-black shadow-[1px_1px_0px_#000]' : 'bg-white text-gray-400 border-dashed'}">
+											{isZonk ? 'ZONK' : 'WAITING'}
+										</span>
 									{/if}
 								</div>
 							</td>
-							<td class="px-8 py-6">
-								<span
-									class="px-3 py-1 text-[0.65rem] font-bold uppercase rounded-full border-2 border-black {match.status_req ===
-									'Lanjut'
-										? 'bg-green-400'
-										: 'bg-gray-100'}"
-								>
+							<td class="px-6 py-4">
+								<span class="px-2 py-0.5 text-[0.55rem] font-black uppercase rounded-full border-2 border-black {match.status_req === 'Lanjut' ? 'bg-emerald-100 text-black shadow-[1px_1px_0px_#000]' : 'bg-white text-gray-400 border-dashed'}">
 									{match.status_req}
 								</span>
 							</td>
-							<td class="px-8 py-6">
-								<span
-									class="px-3 py-1 text-[0.65rem] font-bold uppercase rounded-full border-2 border-black {match.status_tar ===
-									'Lanjut'
-										? 'bg-green-400'
-										: 'bg-gray-100'}"
-								>
+							<td class="px-6 py-4">
+								<span class="px-2 py-0.5 text-[0.55rem] font-black uppercase rounded-full border-2 border-black {match.status_tar === 'Lanjut' ? 'bg-emerald-100 text-black shadow-[1px_1px_0px_#000]' : 'bg-white text-gray-400 border-dashed'}">
 									{match.status_tar}
 								</span>
 							</td>
-							<td class="px-8 py-6">
-								<div class="flex items-center gap-3">
-									<div
-										class="w-8 h-8 rounded-lg border-2 flex items-center justify-center text-white text-[0.6rem] font-black {getGenderStyles(
-											match.reqGender,
-										)}"
-									>
+							<td class="px-6 py-4 text-left">
+								<div class="flex items-center gap-2.5">
+									<div class="w-6.5 h-6.5 rounded-full border-2 border-black flex items-center justify-center text-white text-[0.55rem] font-black shadow-[1px_1px_0px_#000] {match.reqGender === 'L' ? 'bg-soft-periwinkle' : 'bg-plum'}">
 										{match.reqGender}
 									</div>
-									<p
-										class="font-black text-[0.85rem] uppercase"
-									>
-										{match.requester}
-									</p>
+									<p class="font-black text-black uppercase text-xs">{match.requester}</p>
 								</div>
 							</td>
-							<td class="px-2 py-6">
+							<td class="px-6 py-4">
 								<div class="flex justify-center">
-									<span
-										class="px-4 py-1.5 border-2 border-black rounded-xl text-[0.6rem] font-black uppercase tracking-widest text-center min-w-[120px] {getOutcomeStyles(
-											match.derivedOutcome,
-										)}"
-									>
+									<span class="px-3 py-0.5 border-2 border-black rounded-full text-[0.55rem] font-black uppercase tracking-wider text-center min-w-[70px] shadow-[2px_2px_0px_#000] {getOutcomeStyles(match.derivedOutcome)}">
 										{match.derivedOutcome}
 									</span>
 								</div>
 							</td>
-							<td class="px-8 py-6 text-right">
-								<div
-									class="flex items-center justify-end gap-3"
-								>
-									<p
-										class="font-black text-[0.85rem] uppercase"
-									>
-										{match.target}
-									</p>
-									<div
-										class="w-8 h-8 rounded-lg border-2 flex items-center justify-center text-white text-[0.6rem] font-black {getGenderStyles(
-											match.tarGender,
-										)}"
-									>
+							<td class="px-6 py-4 text-left">
+								<div class="flex items-center gap-2.5">
+									<div class="w-6.5 h-6.5 rounded-full border-2 border-black flex items-center justify-center text-white text-[0.55rem] font-black shadow-[1px_1px_0px_#000] {match.tarGender === 'L' ? 'bg-soft-periwinkle' : 'bg-plum'}">
 										{match.tarGender}
 									</div>
+									<p class="font-black text-black uppercase text-xs">{match.target}</p>
 								</div>
 							</td>
-							<td class="px-8 py-6 text-right">
-								<p
-									class="text-[0.65rem] font-bold text-gray-400 uppercase"
-								>
+							<td class="px-6 py-4 text-right">
+								<p class="text-[0.6rem] font-black text-gray-500 uppercase tracking-wide">
 									{match.date}
 								</p>
 							</td>
 						</tr>
 					{:else}
 						<tr>
-							<td
-								colspan="5"
-								class="px-8 py-20 text-center opacity-30"
-							>
-								<p
-									class="text-xl font-black uppercase tracking-widest"
-								>
-									Belum ada laporan kecocokan
-								</p>
+							<td colspan="8" class="px-6 py-16 text-center opacity-30">
+								<p class="text-sm font-black uppercase tracking-wider text-black">Belum ada laporan kecocokan</p>
 							</td>
 						</tr>
 					{/each}
@@ -378,74 +270,64 @@
 		</div>
 
 		<!-- Mobile Card View -->
-		<div class="lg:hidden divide-y-4 divide-black">
-			{#each filteredMatches as match}
-				{@const isMatch = match.status_req === "Lanjut" && match.status_tar === "Lanjut"}
-				{@const isZonk = match.status_req === "Tidak Lanjut" || match.status_tar === "Tidak Lanjut"}
+		<div class="lg:hidden divide-y-2 divide-black">
+			{#each filteredMatches as m}
+				{@const isMatch = m.status_req === "Lanjut" && m.status_tar === "Lanjut"}
+				{@const isZonk = m.status_req === "Tidak Lanjut" || m.status_tar === "Tidak Lanjut"}
 				
-				<div class="p-6 space-y-6 bg-white">
+				<div class="p-5 space-y-4 bg-white">
 					<div class="flex justify-between items-start">
 						<div class="flex flex-col">
-							<span class="text-xs font-black uppercase">{match.room_id || "N/A"}</span>
-							<span class="text-[0.6rem] font-bold text-gray-400 uppercase">{match.date}</span>
+							<span class="text-xs font-black text-black uppercase">{m.room_id || "N/A"}</span>
+							<span class="text-[0.55rem] font-bold text-gray-500 uppercase mt-0.5">{m.date}</span>
 						</div>
 						<div class="flex flex-col items-end gap-2">
 							{#if isMatch}
-								<span class="px-2 py-1 bg-green-500 text-white text-[0.55rem] font-black uppercase border-2 border-black shadow-[2px_2px_0px_#000]">MATCH!</span>
-							{:else if isZonk}
-								<span class="px-2 py-1 bg-red-400 text-white text-[0.55rem] font-black uppercase border-2 border-black">ZONK</span>
+								<span class="px-2 py-0.5 bg-emerald-100 text-black text-[0.55rem] font-black uppercase rounded-full border-2 border-black flex items-center gap-1 shadow-[1px_1px_0px_#000]"><i class="ph-fill ph-heart text-red-500"></i> MATCH!</span>
 							{:else}
-								<span class="px-2 py-1 bg-gray-100 text-gray-400 text-[0.55rem] font-black uppercase border-2 border-black border-dashed">WAITING</span>
+								<span class="px-2 py-0.5 text-[0.55rem] font-black uppercase rounded-full border-2 border-black {isZonk ? 'bg-red-100 text-black shadow-[1px_1px_0px_#000]' : 'bg-white text-gray-400 border-dashed'}">{isZonk ? 'ZONK' : 'WAITING'}</span>
 							{/if}
 						</div>
 					</div>
 
 					<!-- Pair Display -->
-					<div class="flex items-center gap-4 bg-gray-50 border-2 border-black border-dashed p-4 rounded-xl">
-						<div class="flex-1 flex flex-col items-center gap-2 text-center">
-							<div class="w-8 h-8 rounded-lg border-2 flex items-center justify-center text-white text-[0.55rem] font-black {getGenderStyles(match.reqGender)}">
-								{match.reqGender}
+					<div class="flex items-center gap-4 bg-ghost-white border-2 border-black p-4 rounded-xl shadow-[2px_2px_0px_#000]">
+						<div class="flex-1 flex flex-col items-center gap-1.5 text-center">
+							<div class="w-8 h-8 border-2 border-black rounded-full flex items-center justify-center text-white text-xs font-black shadow-[1px_1px_0px_#000] {m.reqGender === 'L' ? 'bg-soft-periwinkle' : 'bg-plum'}">
+								{m.reqGender}
 							</div>
-							<p class="text-[0.65rem] font-black uppercase leading-tight">{match.requester}</p>
-							<span class="text-[0.45rem] font-black px-1.5 py-0.5 border border-black rounded uppercase {match.status_req === 'Lanjut' ? 'bg-green-400' : 'bg-white text-gray-400'}">{match.status_req}</span>
+							<p class="text-[0.65rem] font-black text-black uppercase max-w-[80px] truncate leading-tight">{m.requester}</p>
+							<span class="text-[0.45rem] font-black px-1.5 py-0.2 border-2 border-black rounded uppercase shadow-[1px_1px_0px_#000] {m.status_req === 'Lanjut' ? 'bg-emerald-100 text-black' : 'bg-white text-gray-400 border-dashed'}">{m.status_req}</span>
 						</div>
 
-						<i class="ph-bold ph-caret-right text-gray-300"></i>
+						<i class="ph-bold ph-caret-right text-black"></i>
 
-						<div class="flex-1 flex flex-col items-center gap-2 text-center">
-							<div class="w-8 h-8 rounded-lg border-2 flex items-center justify-center text-white text-[0.55rem] font-black {getGenderStyles(match.tarGender)}">
-								{match.tarGender}
+						<div class="flex-1 flex flex-col items-center gap-1.5 text-center">
+							<div class="w-8 h-8 border-2 border-black rounded-full flex items-center justify-center text-white text-xs font-black shadow-[1px_1px_0px_#000] {m.tarGender === 'L' ? 'bg-soft-periwinkle' : 'bg-plum'}">
+								{m.tarGender}
 							</div>
-							<p class="text-[0.65rem] font-black uppercase leading-tight">{match.target}</p>
-							<span class="text-[0.45rem] font-black px-1.5 py-0.5 border border-black rounded uppercase {match.status_tar === 'Lanjut' ? 'bg-green-400' : 'bg-white text-gray-400'}">{match.status_tar}</span>
+							<p class="text-[0.65rem] font-black text-black uppercase max-w-[80px] truncate leading-tight">{m.target}</p>
+							<span class="text-[0.45rem] font-black px-1.5 py-0.2 border-2 border-black rounded uppercase shadow-[1px_1px_0px_#000] {m.status_tar === 'Lanjut' ? 'bg-emerald-100 text-black' : 'bg-white text-gray-400 border-dashed'}">{m.status_tar}</span>
 						</div>
 					</div>
 
 					<div class="flex items-center justify-between pt-2">
-						<span class="text-[0.55rem] font-bold text-gray-400 uppercase italic">{match.session_duration_minutes || 0} Menit Durasi</span>
-						<span class="px-4 py-1.5 border-2 border-black rounded-lg text-[0.55rem] font-black uppercase tracking-widest {getOutcomeStyles(match.derivedOutcome)}">
-							{match.derivedOutcome}
+						<span class="text-[0.55rem] font-bold text-gray-500 uppercase italic">{m.session_duration_minutes || 0} Menit Durasi</span>
+						<span class="px-2.5 py-0.5 border-2 border-black rounded-full text-[0.55rem] font-black uppercase tracking-wider shadow-[2px_2px_0px_#000] {getOutcomeStyles(m.derivedOutcome)}">
+							{m.derivedOutcome}
 						</span>
 					</div>
 				</div>
 			{:else}
-				<div class="px-8 py-20 text-center opacity-30">
-					<p class="text-xl font-black uppercase tracking-widest">Belum ada laporan</p>
+				<div class="px-6 py-16 text-center opacity-30">
+					<p class="text-xs font-black uppercase tracking-wider text-black">Belum ada laporan</p>
 				</div>
 			{/each}
 		</div>
 	</div>
 
-	<div
-		class="p-6 bg-gray-50 border-4 border-black border-dashed rounded-2xl flex items-center justify-between"
-	>
-		<p
-			class="text-[0.7rem] font-black text-gray-400 uppercase tracking-widest"
-		>
-			Total {filteredMatches.length} Sesi Matchmaking Hari Ini
-		</p>
-		<p class="text-[0.7rem] font-black text-primary uppercase">
-			Auto-Generated Result Report
-		</p>
+	<div class="p-4 bg-white border-2 border-black rounded-xl flex items-center justify-between text-xs font-black text-black uppercase tracking-wider shadow-[2px_2px_0px_#000]">
+		<p>Total {filteredMatches.length} Sesi Matchmaking Hari Ini</p>
+		<p class="text-primary">Auto-Generated Result Report</p>
 	</div>
 </div>

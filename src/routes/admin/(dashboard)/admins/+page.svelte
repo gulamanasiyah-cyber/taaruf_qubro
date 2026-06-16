@@ -162,15 +162,16 @@
 	function getRoleColor(role: string) {
 		switch (role) {
 			case "Super Admin":
-				return "bg-black text-white";
+				return "bg-black text-white border-black";
+			case "Romance":
 			case "RR":
-				return "bg-plum text-white";
+				return "bg-plum text-white border-black";
 			case "Absensi":
-				return "bg-soft-periwinkle text-white";
+				return "bg-soft-periwinkle text-black border-black";
 			case "Admin":
-				return "bg-blue-600 text-white";
+				return "bg-white text-black border-black";
 			default:
-				return "bg-gray-100 text-gray-700";
+				return "bg-white text-black border-black";
 		}
 	}
 
@@ -188,138 +189,104 @@
 	);
 </script>
 
-<div class="space-y-10">
-	<header
-		class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b-2 border-black/5"
-	>
-		<div class="text-center lg:text-left">
-			<h2 class="text-2xl md:text-3xl font-black uppercase tracking-tight">
+<div class="space-y-6 pb-20">
+	<header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 px-2 md:px-0">
+		<div>
+			<h1 class="text-2xl font-black tracking-tight text-black leading-tight uppercase">
 				Kelola Admin
-			</h2>
-			<p
-				class="text-[0.65rem] md:text-[0.75rem] font-bold text-gray-500 uppercase tracking-widest mt-1"
-			>
+			</h1>
+			<p class="text-xs text-gray-500 font-bold tracking-wider uppercase mt-1">
 				Manage system administrators and permissions
 			</p>
 		</div>
-		<div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:max-w-3xl px-4 md:px-0">
-			<div
-				class="p-input !py-3 !px-5 flex items-center gap-4 !w-full lg:!w-72"
-			>
-				<i class="ph-bold ph-magnifying-glass text-gray-400 text-lg"
-				></i>
+		<div class="flex flex-col sm:flex-row items-center gap-3 w-full lg:max-w-xl">
+			<div class="flex-1 flex items-center gap-2.5 py-2 px-3.5 bg-white border-2 border-black rounded-xl w-full shadow-[2px_2px_0px_#000]">
+				<i class="ph-bold ph-magnifying-glass text-black text-lg"></i>
 				<input
 					type="text"
 					placeholder="Cari Admin..."
-					class="bg-transparent border-none outline-none font-bold text-[0.85rem] w-full placeholder:text-gray-300"
+					class="bg-transparent border-none outline-none font-bold text-xs w-full placeholder:text-gray-400 text-black uppercase"
 					bind:value={searchQuery}
 				/>
 			</div>
 			{#if isSuperAdmin}
 				<button
-					class="w-full sm:w-auto btn !bg-primary !text-white border-2 border-black font-black uppercase tracking-widest text-[0.7rem] px-6 h-14 transition-all active:translate-y-1 shadow-[4px_4px_0px_#000] active:shadow-none"
+					class="w-full sm:w-auto px-4 bg-primary text-white border-2 border-black rounded-lg text-xs font-black uppercase tracking-wider transition-all shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-2 cursor-pointer h-9 shrink-0"
 					onclick={() => (isCreateModalOpen = true)}
 				>
-					<i class="ph-bold ph-plus-circle mr-2 text-xl"></i> Tambah Admin
+					<i class="ph-bold ph-plus-circle text-lg"></i> Tambah Admin
 				</button>
 			{/if}
 		</div>
 	</header>
 
 	<!-- Admin List Container -->
-	<div class="bg-white border-4 border-black mb-10 overflow-hidden">
+	<div class="bg-white border-4 border-black rounded-2xl shadow-[6px_6px_0px_#1E293B] overflow-hidden mb-6">
 		<!-- Desktop View -->
 		<div class="hidden lg:block overflow-x-auto">
 			<table class="w-full text-left border-collapse">
 				<thead>
-					<tr class="bg-gray-50 border-b-4 border-black">
-						<th class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400">Administrator</th>
-						<th class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400">Role</th>
-						<th class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400">Status</th>
-						<th class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400">Created At</th>
-						<th class="px-8 py-5 text-[0.7rem] font-black uppercase tracking-widest text-gray-400 text-right">Actions</th>
+					<tr class="bg-gray-100 border-b-2 border-black text-black">
+						<th class="px-6 py-4 text-[0.6rem] font-black uppercase tracking-wider">Administrator</th>
+						<th class="px-6 py-4 text-[0.6rem] font-black uppercase tracking-wider">Role</th>
+						<th class="px-6 py-4 text-[0.6rem] font-black uppercase tracking-wider">Status</th>
+						<th class="px-6 py-4 text-[0.6rem] font-black uppercase tracking-wider">Created At</th>
+						<th class="px-6 py-4 text-[0.6rem] font-black uppercase tracking-wider text-right">Actions</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y-2 divide-black/5">
+				<tbody class="divide-y-2 divide-black">
 					{#each filteredAdmins as admin}
-						<tr class="hover:bg-gray-50/50 transition-colors">
-							<td class="px-8 py-6">
-								<div class="flex items-center gap-4">
-									<div
-										class="w-12 h-12 border-2 border-black bg-dusty-mauve/10 flex items-center justify-center rounded-xl font-black text-xl"
-									>
+						<tr class="hover:bg-gray-50 transition-colors">
+							<td class="px-6 py-4">
+								<div class="flex items-center gap-3">
+									<div class="w-10 h-10 bg-white border-2 border-black flex items-center justify-center rounded-xl font-black text-black text-base shadow-[1px_1px_0px_#000]">
 										{admin.name.charAt(0)}
 									</div>
 									<div>
-										<p
-											class="font-black text-[0.9rem] uppercase"
-										>
+										<p class="font-black text-black text-xs uppercase">
 											{admin.name}
 											{#if admin.id === auth.user?.id}
-												<span
-													class="ml-2 text-[0.6rem] bg-gray-200 px-2 py-0.5 rounded border border-black/10 text-gray-500"
-													>YOU</span
-												>
+												<span class="ml-1.5 text-[0.55rem] bg-primary text-white border border-black px-1.5 py-0.5 rounded font-black uppercase">YOU</span>
 											{/if}
 										</p>
-										<p
-											class="text-[0.7rem] font-bold text-gray-400"
-										>
+										<p class="text-[0.6rem] font-bold text-gray-500 tracking-wider uppercase mt-0.5">
 											{admin.email}
 										</p>
 									</div>
 								</div>
 							</td>
-							<td class="px-8 py-6">
-								<span
-									class="px-3 py-1.5 border-2 border-black rounded-lg text-[0.65rem] font-black uppercase tracking-widest {getRoleColor(
-										admin.role,
-									)}"
-								>
+							<td class="px-6 py-4">
+								<span class="px-2.5 py-1 border-2 border-black rounded-lg text-[0.6rem] font-black uppercase tracking-wider shadow-[1px_1px_0px_#000] {getRoleColor(admin.role)}">
 									{admin.role}
 								</span>
 							</td>
-							<td class="px-8 py-6">
-								<div class="flex items-center gap-2">
-									<div
-										class="w-2.5 h-2.5 rounded-full border border-black bg-green-500"
-									></div>
-									<span
-										class="text-[0.75rem] font-bold uppercase"
-										>Active</span
-									>
+							<td class="px-6 py-4">
+								<div class="inline-flex items-center gap-1.5 px-2 py-0.5 border-2 border-black bg-emerald-100 rounded-lg text-emerald-800 shadow-[1px_1px_0px_#000]">
+									<div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+									<span class="text-[0.6rem] font-black uppercase tracking-wider">Active</span>
 								</div>
 							</td>
-							<td class="px-8 py-6">
-								<p
-									class="text-[0.75rem] font-bold text-gray-500 uppercase"
-								>
-									{new Date(
-										admin.created_at,
-									).toLocaleDateString()}
+							<td class="px-6 py-4">
+								<p class="text-xs font-bold text-gray-500 uppercase">
+									{new Date(admin.created_at).toLocaleDateString()}
 								</p>
 							</td>
-							<td class="px-8 py-6 text-right">
-								<div class="flex justify-end gap-2">
+							<td class="px-6 py-4 text-right">
+								<div class="flex justify-end gap-1.5">
 									{#if isSuperAdmin || admin.id === auth.user?.id}
 										<button
-											class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-50 transition-all active:translate-y-0.5"
+											class="w-8 h-8 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-100 text-black transition-all cursor-pointer shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5"
 											onclick={() => openEditModal(admin)}
 										>
-											<i
-												class="ph-bold ph-pencil-simple text-lg"
-											></i>
+											<i class="ph-bold ph-pencil-simple text-sm"></i>
 										</button>
 									{/if}
 									{#if isSuperAdmin && admin.id !== auth.user?.id}
 										<button
-											class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-red-50 text-red-500 transition-all active:translate-y-0.5"
-											onclick={() =>
-												handleDelete(admin.id)}
+											class="w-8 h-8 border-2 border-black rounded-lg flex items-center justify-center bg-red-100 hover:bg-red-200 text-red-700 transition-all cursor-pointer shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5"
+											onclick={() => handleDelete(admin.id)}
 										>
-											<i
-												class="ph-bold ph-trash-simple text-lg"
-											></i>
+											<i class="ph-bold ph-trash-simple text-sm"></i>
 										</button>
 									{/if}
 								</div>
@@ -327,15 +294,8 @@
 						</tr>
 					{:else}
 						<tr>
-							<td
-								colspan="5"
-								class="px-8 py-20 text-center opacity-30"
-							>
-								<p
-									class="text-xl font-black uppercase tracking-widest"
-								>
-									Tidak ada admin ditemukan
-								</p>
+							<td colspan="5" class="px-6 py-16 text-center opacity-30">
+								<p class="text-xs font-black uppercase tracking-wider text-black">Tidak ada admin ditemukan</p>
 							</td>
 						</tr>
 					{/each}
@@ -344,78 +304,69 @@
 		</div>
 
 		<!-- Mobile Card View -->
-		<div class="lg:hidden divide-y-4 divide-black">
+		<div class="lg:hidden divide-y-2 divide-black">
 			{#each filteredAdmins as admin}
-				<div class="p-6 space-y-5 bg-white">
-					<div class="flex items-center gap-4">
-						<div class="w-14 h-14 border-2 border-black bg-dusty-mauve/10 flex items-center justify-center rounded-2xl font-black text-2xl shadow-[3px_3px_0px_#000]">
+				<div class="p-5 space-y-4 bg-white">
+					<div class="flex items-center gap-3">
+						<div class="w-10 h-10 bg-white border-2 border-black flex items-center justify-center rounded-xl font-black text-black text-lg shadow-[1px_1px_0px_#000]">
 							{admin.name.charAt(0)}
 						</div>
 						<div class="flex-1 min-w-0">
-							<div class="flex items-center gap-2 mb-1">
-								<h3 class="font-black text-[0.95rem] uppercase truncate">{admin.name}</h3>
+							<div class="flex items-center gap-1.5">
+								<h3 class="font-black text-black text-xs uppercase truncate">{admin.name}</h3>
 								{#if admin.id === auth.user?.id}
-									<span class="text-[0.55rem] bg-gray-100 px-2 py-0.5 rounded border border-black/10 font-black">YOU</span>
+									<span class="text-[0.55rem] bg-primary text-white border border-black px-1.5 py-0.5 rounded font-black uppercase">YOU</span>
 								{/if}
 							</div>
-							<p class="text-[0.65rem] font-bold text-gray-400 truncate tracking-wide">{admin.email}</p>
+							<p class="text-[0.6rem] font-bold text-gray-500 tracking-wider uppercase mt-0.5 truncate">{admin.email}</p>
 						</div>
 					</div>
 
 					<div class="flex items-center justify-between pt-2">
-						<div class="space-y-2">
-							<p class="text-[0.55rem] font-black text-gray-400 uppercase tracking-widest">Akses Kontrol</p>
-							<span class="px-3 py-1.5 border-2 border-black rounded-lg text-[0.6rem] font-black uppercase tracking-widest inline-block {getRoleColor(admin.role)}">
+						<div class="space-y-1">
+							<p class="text-[0.5rem] font-bold text-gray-400 uppercase tracking-wider">Akses Kontrol</p>
+							<span class="px-2.5 py-1 border-2 border-black rounded-lg text-[0.6rem] font-black uppercase tracking-wider inline-block shadow-[1px_1px_0px_#000] {getRoleColor(admin.role)}">
 								{admin.role}
 							</span>
 						</div>
-						<div class="text-right space-y-2">
-							<p class="text-[0.55rem] font-black text-gray-400 uppercase tracking-widest">Status Akun</p>
-							<div class="flex items-center justify-end gap-1.5">
-								<div class="w-2 h-2 rounded-full border border-black bg-green-500"></div>
-								<span class="text-[0.65rem] font-black uppercase">Active</span>
+						<div class="text-right space-y-1">
+							<p class="text-[0.5rem] font-bold text-gray-400 uppercase tracking-wider">Status Akun</p>
+							<div class="inline-flex items-center gap-1.5 px-2 py-0.5 border-2 border-black bg-emerald-100 rounded-lg text-emerald-800 shadow-[1px_1px_0px_#000]">
+								<div class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></div>
+								<span class="text-[0.6rem] font-black uppercase tracking-wider">Active</span>
 							</div>
 						</div>
 					</div>
 
 					<div class="pt-4 border-t-2 border-black border-dashed flex items-center justify-between">
-						<div class="text-[0.55rem] font-bold text-gray-400">
+						<div class="text-[0.6rem] font-bold text-gray-500 uppercase tracking-wider">
 							BERGABUNG: {new Date(admin.created_at).toLocaleDateString()}
 						</div>
-						<div class="flex gap-2">
+						<div class="flex gap-1.5">
 							{#if isSuperAdmin || admin.id === auth.user?.id}
-								<button class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-white shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5" onclick={() => openEditModal(admin)}>
-									<i class="ph-bold ph-pencil-simple text-lg"></i>
+								<button class="w-8 h-8 border-2 border-black rounded-lg flex items-center justify-center bg-white hover:bg-gray-100 text-black transition-all cursor-pointer shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5" onclick={() => openEditModal(admin)}>
+									<i class="ph-bold ph-pencil-simple text-sm"></i>
 								</button>
 							{/if}
 							{#if isSuperAdmin && admin.id !== auth.user?.id}
-								<button class="w-10 h-10 border-2 border-black rounded-lg flex items-center justify-center bg-white text-red-500 shadow-[2px_2px_0px_#000] active:shadow-none active:translate-y-0.5" onclick={() => handleDelete(admin.id)}>
-									<i class="ph-bold ph-trash-simple text-lg"></i>
+								<button class="w-8 h-8 border-2 border-black rounded-lg flex items-center justify-center bg-red-100 hover:bg-red-200 text-red-700 transition-all cursor-pointer shadow-[1px_1px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5" onclick={() => handleDelete(admin.id)}>
+									<i class="ph-bold ph-trash-simple text-sm"></i>
 								</button>
 							{/if}
 						</div>
 					</div>
 				</div>
 			{:else}
-				<div class="px-8 py-20 text-center opacity-30">
-					<p class="text-xl font-black uppercase tracking-widest">Tidak ada admin ditemukan</p>
+				<div class="px-6 py-16 text-center opacity-30">
+					<p class="text-xs font-black uppercase tracking-wider text-black">Tidak ada admin ditemukan</p>
 				</div>
 			{/each}
 		</div>
 	</div>
 
-	<div
-		class="p-6 bg-soft-periwinkle/5 border-2 border-black border-dashed rounded-2xl flex items-center justify-between"
-	>
-		<p
-			class="text-[0.7rem] font-black text-gray-400 uppercase tracking-widest leading-loose"
-		>
-			<i class="ph-bold ph-info mr-2"></i> Only Super Admins can manage other
-			administrator permissions and roles.
-		</p>
-		<p class="text-[0.7rem] font-black text-gray-400 uppercase">
-			Total {admins.length} Administrators
-		</p>
+	<div class="p-4 bg-white border-2 border-black border-dashed rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[0.65rem] font-bold text-gray-500 uppercase tracking-wider">
+		<p><i class="ph-bold ph-info mr-1 text-black"></i> Only Super Admins can manage other administrator permissions and roles.</p>
+		<p class="text-primary font-black">Total {admins.length} Administrators</p>
 	</div>
 </div>
 
@@ -425,99 +376,87 @@
 	onClose={() => (isCreateModalOpen = false)}
 	title="Daftarkan Admin Baru"
 >
-	<div class="p-10 space-y-8 pb-16">
-		<div class="p-form-group">
-			<label class="p-label uppercase text-xs">Nama Lengkap</label>
-			<input
-				type="text"
-				class="p-input !bg-gray-50 focus:!bg-white"
-				placeholder="Contoh: Zahra Staff"
-				bind:value={newAdminName}
-			/>
+	<div class="p-6 space-y-6 pb-12">
+		<div class="space-y-1.5">
+			<label class="block text-xs font-black text-black uppercase tracking-wider">Nama Lengkap</label>
+			<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
+				<input
+					type="text"
+					class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400"
+					placeholder="Contoh: Zahra Staff"
+					bind:value={newAdminName}
+				/>
+			</div>
 		</div>
-		<div class="p-form-group">
-			<label class="p-label uppercase text-xs">Email Address</label>
-			<input
-				type="email"
-				class="p-input !bg-gray-50 focus:!bg-white"
-				placeholder="admin@pdkt.id"
-				bind:value={newAdminEmail}
-			/>
+		<div class="space-y-1.5">
+			<label class="block text-xs font-black text-black uppercase tracking-wider">Email Address</label>
+			<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
+				<input
+					type="email"
+					class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 animate-none"
+					placeholder="admin@pdkt.id"
+					bind:value={newAdminEmail}
+				/>
+			</div>
 		</div>
-		<div class="p-form-group">
-			<label class="p-label uppercase text-xs"
-				>Password Bawaan (Default)</label
-			>
-			<div class="relative">
+		<div class="space-y-1.5">
+			<label class="block text-xs font-black text-black uppercase tracking-wider">Password Bawaan (Default)</label>
+			<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 				<input
 					type="password"
-					class="p-input !bg-gray-50 focus:!bg-white pr-10"
+					class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 pr-10"
 					placeholder="••••••••"
 					bind:value={newAdminPassword}
 				/>
-				<i
-					class="ph-bold ph-lock text-gray-400 absolute right-5 top-1/2 -translate-y-1/2"
-				></i>
+				<i class="ph-bold ph-lock text-black absolute right-3.5 top-1/2 -translate-y-1/2"></i>
 			</div>
 		</div>
-		<div class="p-form-group">
-			<label class="p-label uppercase text-xs">Konfirmasi Password</label>
-			<div class="relative">
+		<div class="space-y-1.5">
+			<label class="block text-xs font-black text-black uppercase tracking-wider">Konfirmasi Password</label>
+			<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 				<input
 					type="password"
-					class="p-input !bg-gray-50 focus:!bg-white pr-10"
+					class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 pr-10"
 					placeholder="••••••••"
 					bind:value={newAdminConfirmPassword}
 				/>
-				<i
-					class="ph-bold ph-check-square text-gray-400 absolute right-5 top-1/2 -translate-y-1/2"
-				></i>
+				<i class="ph-bold ph-check-square text-black absolute right-3.5 top-1/2 -translate-y-1/2"></i>
 			</div>
-			<p class="text-[0.6rem] font-bold text-gray-400 mt-2 uppercase">
-				Pastikan password sama dengan di atas.
-			</p>
+			<p class="text-[0.55rem] font-bold text-gray-400 uppercase tracking-wider mt-1">Pastikan password sama dengan di atas.</p>
 		</div>
-		<div class="p-form-group">
-			<label class="p-label uppercase text-xs">Akses Role</label>
-			<div class="relative">
+		<div class="space-y-1.5">
+			<label class="block text-xs font-black text-black uppercase tracking-wider">Akses Role</label>
+			<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 				<select
-					class="p-input appearance-none bg-gray-50 cursor-pointer pr-10"
+					class="w-full bg-transparent border-none outline-none text-sm font-bold text-black cursor-pointer pr-10 appearance-none"
 					bind:value={newAdminRole}
 				>
-					<option value="Absensi">Staff Absensi</option>
-					<option value="Romance">Staff Romantic Room</option>
-					<option value="Admin">Admin (Full Access)</option>
-					<option value="Super Admin">Super Admin</option>
+					<option value="Absensi" class="font-bold text-black">Staff Absensi</option>
+					<option value="Romance" class="font-bold text-black">Staff Romantic Room</option>
+					<option value="Admin" class="font-bold text-black">Admin (Full Access)</option>
+					<option value="Super Admin" class="font-bold text-black">Super Admin</option>
 				</select>
-				<i
-					class="ph-bold ph-caret-down text-black absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none"
-				></i>
+				<i class="ph-bold ph-caret-down text-black absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
 			</div>
 		</div>
 
-		<div
-			class="bg-gray-50 border-2 border-dashed border-black/10 p-6 rounded-3xl flex items-start gap-4"
-		>
-			<i class="ph-bold ph-warning-circle text-2xl text-orange-400"></i>
+		<div class="bg-white border-2 border-black border-dashed p-4 rounded-xl flex items-start gap-3">
+			<i class="ph-bold ph-warning-circle text-xl text-amber-500 shrink-0"></i>
 			<div>
-				<p
-					class="text-[0.7rem] font-black text-gray-500 uppercase tracking-widest mb-1 leading-normal"
-				>
-					Penting!
-				</p>
-				<p
-					class="text-[0.65rem] font-bold text-gray-400 leading-relaxed uppercase"
-				>
-					Admin yang ditambahkan di sini harus juga didaftarkan
-					melalui menu Authentication Supabase agar bisa login.
+				<p class="text-[0.65rem] font-black text-black uppercase tracking-wider mb-0.5">Penting!</p>
+				<p class="text-[0.55rem] font-bold text-gray-500 leading-relaxed uppercase tracking-wider">
+					Admin yang ditambahkan di sini harus juga didaftarkan melalui menu Authentication Supabase agar bisa login.
 				</p>
 			</div>
 		</div>
 
-		<div class="pt-6">
-			<PButton variant="primary" fullWidth onclick={handleCreateAdmin}>
-				SIMPAN ADMIN DATA <i class="ph-bold ph-check-circle ml-2"></i>
-			</PButton>
+		<div class="pt-4">
+			<button 
+				onclick={handleCreateAdmin}
+				class="w-full bg-primary text-white border-2 border-black rounded-xl p-3 text-center font-black text-xs uppercase tracking-wider transition-all shadow-[4px_4px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-2 cursor-pointer"
+			>
+				SIMPAN ADMIN DATA <i class="ph-bold ph-check-circle text-base"></i>
+			</button>
 		</div>
 	</div>
 </PDrawer>
@@ -529,89 +468,75 @@
 	title="Edit Admin Profil"
 >
 	{#if editingAdmin}
-		<div class="p-10 space-y-8 pb-16">
-			<div class="p-form-group">
-				<label class="p-label uppercase text-xs">Nama Lengkap</label>
-				<input
-					type="text"
-					class="p-input !bg-gray-50 focus:!bg-white"
-					bind:value={editingAdmin.name}
-				/>
+		<div class="p-6 space-y-6 pb-12">
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider">Nama Lengkap</label>
+				<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
+					<input
+						type="text"
+						class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400"
+						bind:value={editingAdmin.name}
+					/>
+				</div>
 			</div>
-			<div class="p-form-group">
-				<label class="p-label uppercase text-xs">Email Address</label>
-				<input
-					type="email"
-					class="p-input !bg-gray-200 cursor-not-allowed"
-					value={editingAdmin.email}
-					disabled
-				/>
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider">Email Address</label>
+				<div class="flex items-center px-3.5 py-2 bg-gray-100 border-2 border-black rounded-xl shadow-[2px_2px_0px_#000]">
+					<input
+						type="email"
+						class="bg-transparent border-none outline-none text-sm w-full font-bold text-gray-450 cursor-not-allowed"
+						value={editingAdmin.email}
+						disabled
+					/>
+				</div>
 			</div>
 
 			<!-- Update Password (Hanya untuk diri sendiri) -->
 			{#if editingAdmin.id === auth.user?.id}
-				<div class="p-form-group">
-					<label class="p-label uppercase text-xs"
-						>Ganti Password (Opsional)</label
-					>
-					<div class="relative">
+				<div class="space-y-1.5">
+					<label class="block text-xs font-black text-black uppercase tracking-wider">Ganti Password (Opsional)</label>
+					<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 						<input
 							type="password"
-							class="p-input !bg-gray-50 focus:!bg-white pr-10"
+							class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 pr-10"
 							placeholder="Isi jika ingin ganti password"
 							bind:value={editPassword}
 						/>
-						<i
-							class="ph-bold ph-key text-gray-400 absolute right-5 top-1/2 -translate-y-1/2"
-						></i>
+						<i class="ph-bold ph-key text-black absolute right-3.5 top-1/2 -translate-y-1/2"></i>
 					</div>
 				</div>
-				<div class="p-form-group">
-					<label class="p-label uppercase text-xs"
-						>Konfirmasi Password Baru</label
-					>
-					<div class="relative">
+				<div class="space-y-1.5">
+					<label class="block text-xs font-black text-black uppercase tracking-wider">Konfirmasi Password Baru</label>
+					<div class="flex items-center px-3.5 py-2 bg-white border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative">
 						<input
 							type="password"
-							class="p-input !bg-gray-50 focus:!bg-white pr-10"
+							class="bg-transparent border-none outline-none text-sm w-full font-bold text-black placeholder:text-gray-400 pr-10"
 							placeholder="Ketik ulang password baru"
 							bind:value={editConfirmPassword}
 						/>
-						<i
-							class="ph-bold ph-check-square text-gray-400 absolute right-5 top-1/2 -translate-y-1/2"
-						></i>
+						<i class="ph-bold ph-check-square text-black absolute right-3.5 top-1/2 -translate-y-1/2"></i>
 					</div>
-					<p
-						class="text-[0.6rem] font-bold text-gray-400 mt-2 uppercase"
-					>
-						Kosongkan keduanya jika tidak ingin mengubah password.
-					</p>
+					<p class="text-[0.55rem] font-bold text-gray-400 uppercase tracking-wider mt-1">Kosongkan keduanya jika tidak ingin mengubah password.</p>
 				</div>
 			{/if}
 
-			<div class="p-form-group">
-				<label class="p-label uppercase text-xs">Akses Role</label>
-				<div class="relative">
+			<div class="space-y-1.5">
+				<label class="block text-xs font-black text-black uppercase tracking-wider">Akses Role</label>
+				<div class="flex items-center px-3.5 py-2 border-2 border-black rounded-xl shadow-[2px_2px_0px_#000] relative {canEditRole ? 'bg-white' : 'bg-gray-100 cursor-not-allowed'}">
 					<select
-						class="p-input appearance-none cursor-pointer pr-10 {canEditRole
-							? 'bg-gray-50'
-							: 'bg-gray-200 cursor-not-allowed'}"
+						class="w-full bg-transparent border-none outline-none text-sm font-bold text-black cursor-pointer pr-10 appearance-none {canEditRole ? '' : 'text-gray-400 cursor-not-allowed'}"
 						bind:value={editingAdmin.role}
 						disabled={!canEditRole}
 					>
-						<option value="Absensi">Staff Absensi</option>
-						<option value="Romance">Staff Romantic Room</option>
-						<option value="Admin">Admin (Full Access)</option>
-						<option value="Super Admin">Super Admin</option>
+						<option value="Absensi" class="font-bold text-black">Staff Absensi</option>
+						<option value="Romance" class="font-bold text-black">Staff Romantic Room</option>
+						<option value="Admin" class="font-bold text-black">Admin (Full Access)</option>
+						<option value="Super Admin" class="font-bold text-black">Super Admin</option>
 					</select>
-					<i
-						class="ph-bold ph-caret-down text-black absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none"
-					></i>
+					<i class="ph-bold ph-caret-down text-black absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
 				</div>
 				{#if !canEditRole}
-					<p
-						class="text-[0.6rem] font-bold text-orange-400 mt-2 uppercase tracking-tighter leading-relaxed"
-					>
+					<p class="text-[0.55rem] font-bold text-amber-500 uppercase tracking-wider mt-1.5 leading-normal">
 						{editingAdmin.id === auth.user?.id
 							? "Super Admin dilarang mengubah akses role-nya sendiri demi keamanan."
 							: "Hanya Super Admin yang dapat mengubah level akses admin lain."}
@@ -619,15 +544,13 @@
 				{/if}
 			</div>
 
-			<div class="pt-6">
-				<PButton
-					variant="primary"
-					fullWidth
+			<div class="pt-4">
+				<button 
 					onclick={handleUpdateAdmin}
+					class="w-full bg-primary text-white border-2 border-black rounded-xl p-3 text-center font-black text-xs uppercase tracking-wider transition-all shadow-[4px_4px_0px_#000] active:shadow-none active:translate-y-0.5 active:translate-x-0.5 flex items-center justify-center gap-2 cursor-pointer"
 				>
-					SIMPAN PERUBAHAN <i class="ph-bold ph-check-circle ml-2"
-					></i>
-				</PButton>
+					SIMPAN PERUBAHAN <i class="ph-bold ph-check-circle text-base"></i>
+				</button>
 			</div>
 		</div>
 	{/if}
